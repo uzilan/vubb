@@ -68,6 +68,10 @@
 
   <GameSaved />
   </div>
+
+  <div v-if="!playersStore.players.length" class="build-info">
+    build {{ buildNumber }} · {{ buildDate }}
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -101,6 +105,8 @@ const authStore = useAuthStore()
 const playersStore = usePlayersStore()
 const gamesStore = useGamesStore()
 const activeTab = ref('normal-board')
+const buildNumber = __BUILD_NUMBER__
+const buildDate = __BUILD_DATE__
 
 const saveGame = () => {
   gamesStore.saveGame(playersStore.game(firebase?.auth()?.currentUser?.displayName ?? 'N/A'))
@@ -192,6 +198,15 @@ onMounted(() => {
 
 h1 {
   padding-top: 0;
+}
+
+.build-info {
+  position: fixed;
+  right: 8px;
+  bottom: 4px;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
 }
 
 th,
