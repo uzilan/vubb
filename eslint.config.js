@@ -6,7 +6,11 @@ import pluginVue from 'eslint-plugin-vue'
 export default [
   { ignores: ['dist', 'node_modules', '.idea', '.vscode'] },
   { files: ['**/*.{js,mjs,cjs,ts,vue}'] },
-  { languageOptions: { globals: globals.browser } },
+  {
+    languageOptions: {
+      globals: { ...globals.browser, __BUILD_NUMBER__: 'readonly', __BUILD_DATE__: 'readonly' }
+    }
+  },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/essential'],
