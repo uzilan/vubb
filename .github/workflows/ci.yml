@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Placeholder config: the build only needs the file to exist, and
+      # Dependabot PRs cannot read Actions secrets.
+      - name: Write credentials.ts
+        run: |
+          cat > src/credentials.ts <<'EOF'
+          export const firebaseConfig = {
+            apiKey: 'ci-placeholder',
+            authDomain: 'ubb-spel-aebae.firebaseapp.com',
+            projectId: 'ubb-spel-aebae',
+            storageBucket: 'ubb-spel-aebae.appspot.com',
+            messagingSenderId: '395492793253',
+            appId: '1:395492793253:web:2a30e88d78082de191e64c'
+          }
+          EOF
+
+      - run: npm ci
+      - run: npm run build
