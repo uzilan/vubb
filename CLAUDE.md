@@ -11,9 +11,10 @@ npm run build-only   # Vite build only
 npm run type-check   # vue-tsc type check
 npm run lint         # ESLint with auto-fix
 npm run format       # Prettier format
+npm test             # Vitest (run once)
 ```
 
-No test suite configured.
+Tests: Vitest + `@vue/test-utils`. Files in `__tests__/` dirs next to code (`*.test.ts`). Default env `node`; component tests add `// @vitest-environment jsdom` at top. Mock `firebase/compat/app` when importing stores.
 
 ## Architecture
 
