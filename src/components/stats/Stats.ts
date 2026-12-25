@@ -162,6 +162,10 @@ export class Stats {
     return this.sortByValue(frequencies)
   }
 
+  latest = (n: number): Game[] => {
+    return [...this.games].sort((a, b) => b.date.localeCompare(a.date)).slice(0, n)
+  }
+
   lowests = (): Winner[] => {
     const winners = this.games.map((game) => game.winner)
     return winners.sort((a, b) => a.points - b.points)

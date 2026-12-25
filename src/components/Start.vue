@@ -8,7 +8,7 @@
     </CHeaderNav>
   </CHeader>
 
-  <div class="content">
+  <div class="content" :class="{ welcome: !playersStore.players.length }">
   <img v-if="!playersStore.players.length" src="/ubb.png" class="welcome-logo" alt="UBB" />
   <h1 v-if="!playersStore.players.length">{{ $t('message.welcome') }}</h1>
 
@@ -51,6 +51,7 @@
       </div>
       <Players />
     </div>
+    <WelcomeStats v-if="!playersStore.players.length" class="welcome-stats-bottom" />
     <div
       v-if="playersStore.players.length > 0 && !playersStore.namesConfirmed"
       class="players-wrapper"
@@ -87,6 +88,7 @@ import InstructionsWrapper from '@/components/instructions/InstructionsWrapper.v
 import ResetWrapper from '@/components/ResetWrapper.vue'
 import { useGamesStore } from '@/stores/GamesStore'
 import Players from '@/components/Players.vue'
+import WelcomeStats from '@/components/WelcomeStats.vue'
 import PlayerNames from '@/components/PlayerNames.vue'
 import Boards from '@/components/boards/Boards.vue'
 import GameSaved from '@/components/GameSaved.vue'
@@ -139,6 +141,25 @@ onMounted(() => {
   padding: 0 8px;
 }
 
+/* Fill the screen below the header so the welcome stats sit at the bottom */
+:global(#app:has(.content.welcome)) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: 0;
+}
+
+.content.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome-stats-bottom {
+  margin-top: auto;
+}
+
 .top-bar {
   background-color: rgba(0, 0, 0, 0.15) !important;
   border-radius: 0 0 8px 8px;
@@ -185,14 +206,14 @@ onMounted(() => {
 
 @media (max-width: 430px) {
   .welcome-logo {
-    width: 70%;
-    max-width: 250px;
+    width: 50%;
+    max-width: 150px;
   }
 }
 
 @media (max-width: 430px) and (orientation: portrait) {
   .welcome-logo {
-    margin-top: 50px;
+    margin-top: 8px;
   }
 }
 
@@ -201,9 +222,8 @@ h1 {
 }
 
 .build-info {
-  position: fixed;
-  right: 8px;
-  bottom: 4px;
+  text-align: right;
+  padding: 0 8px 2px;
   font-size: 0.7rem;
   color: rgba(255, 255, 255, 0.5);
   pointer-events: none;
