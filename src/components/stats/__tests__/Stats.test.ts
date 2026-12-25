@@ -141,6 +141,25 @@ describe('winners', () => {
   })
 })
 
+describe('latest', () => {
+  test('returns the n most recent games, newest first', () => {
+    const stats = new Stats([
+      game({ date: '2026-01-05', winner: { name: 'Alice', points: 10 } }),
+      game({ date: '2026-03-01', winner: { name: 'Bob', points: 20 } }),
+      game({ date: '2026-02-10', winner: { name: 'Carl', points: 30 } })
+    ])
+
+    expect(stats.latest(2).map((g) => g.winner.name)).toEqual(['Bob', 'Carl'])
+  })
+
+  test('does not reorder the games it was given', () => {
+    const games = [game({ date: '2026-01-05' }), game({ date: '2026-03-01' })]
+    new Stats(games).latest(2)
+
+    expect(games.map((g) => g.date)).toEqual(['2026-01-05', '2026-03-01'])
+  })
+})
+
 describe('lowests', () => {
   test('sorts game winners by points ascending', () => {
     const stats = new Stats([
