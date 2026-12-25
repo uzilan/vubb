@@ -162,8 +162,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
     <hr />
     <a id="goal" />
     <h5>{{ $t('message.goal') }}</h5>
-    {{ $t('message.theGoalIs') }}<a href="#points">{{ $t('message.below') }}</a
-    >.
+    {{ $t('message.theGoalIs') }} <a href="#points">{{ $t('message.below') }}</a>.
     <hr />
     <a id="sets" />
     <h5>{{ $t('message.sets') }}</h5>
