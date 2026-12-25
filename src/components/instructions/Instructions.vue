@@ -23,6 +23,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
   <div class="links">
     <a href="#whatis" class="nowrap">{{ $t('message.whatIsUbb') }}</a> -
     <a href="#seven" class="nowrap">{{ $t('message.sevenSets') }}</a> -
+    <a href="#decks" class="nowrap">{{ $t('message.decks') }}</a> -
     <a href="#goal" class="nowrap">{{ $t('message.goal') }}</a> -
     <a href="#sets" class="nowrap">{{ $t('message.sets') }}</a> -
     <a href="#buying" class="nowrap">{{ $t('message.buying') }}</a> -
@@ -150,10 +151,18 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
       </CTableBody>
     </CTable>
     <hr />
+    <a id="decks" />
+    <h5>{{ $t('message.decks') }}</h5>
+    {{ $t('message.decks1') }}:
+    <ul>
+      <li>{{ $t('message.decksFew') }}</li>
+      <li>{{ $t('message.decksSome') }}</li>
+      <li>{{ $t('message.decksMany') }}</li>
+    </ul>
+    <hr />
     <a id="goal" />
     <h5>{{ $t('message.goal') }}</h5>
-    {{ $t('message.theGoalIs') }}<a href="#points">{{ $t('message.below') }}</a
-    >.
+    {{ $t('message.theGoalIs') }} <a href="#points">{{ $t('message.below') }}</a>.
     <hr />
     <a id="sets" />
     <h5>{{ $t('message.sets') }}</h5>
@@ -181,6 +190,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
         {{ $t('message.setsArePlayedThus3') }}<b>{{ $t('message.setsArePlayedThus3_1') }}</b
         >{{ $t('message.setsArePlayedThus3_2') }}
       </li>
+      <li>{{ $t('message.addingToSeries') }}</li>
       <li>{{ $t('message.setsArePlayedThus4') }}</li>
       <li>{{ $t('message.setsArePlayedThus5') }}</li>
       <li>{{ $t('message.setsArePlayedThus6') }}</li>

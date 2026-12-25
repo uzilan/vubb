@@ -4,14 +4,14 @@
     <div class="slider-wrap">
       <CFormRange
         id="numberOfPlayers"
-        :min="2"
+        :min="3"
         :max="8"
         :step="1"
         v-model="numberOfPlayers"
         class="players-slider"
       />
       <div class="scale">
-        <span v-for="n in [2,3,4,5,6,7,8]" :key="n">{{ n }}</span>
+        <span v-for="n in [3,4,5,6,7,8]" :key="n">{{ n }}</span>
       </div>
     </div>
     <CButton color="primary" @click="playersStore.initPlayers()">{{ $t('message.start') }}</CButton>
@@ -32,7 +32,7 @@ const numberOfPlayers = computed({
 })
 
 onMounted(() => {
-  if (playersStore.numberOfPlayers < 2) playersStore.numberOfPlayers = 4
+  if (playersStore.numberOfPlayers < 3) playersStore.numberOfPlayers = 4
 })
 </script>
 
