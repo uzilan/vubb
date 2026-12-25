@@ -119,3 +119,34 @@ describe('dealer indicator', () => {
     expect(rows[1].find('.dealer').exists()).toBe(true)
   })
 })
+
+describe('column locking', () => {
+  const columnDisabled = (wrapper: ReturnType<typeof mount>, column: number) =>
+    wrapper.findAll('tbody tr')[0].findAll('input')[column].attributes('disabled') !== undefined
+
+  test('only the first column is editable when no set has been played', () => {
+    const store = usePlayersStore()
+    store.numberOfPlayers = 2
+    store.initPlayers()
+
+    const wrapper = mount(Board, globalStubs)
+
+    expect(columnDisabled(wrapper, 0)).toBe(false)
+    expect(columnDisabled(wrapper, 1)).toBe(true)
+    expect(columnDisabled(wrapper, 6)).toBe(true)
+  })
+
+  test('the next column unlocks once the current column has a result', async () => {
+    const store = usePlayersStore()
+    store.numberOfPlayers = 2
+    store.initPlayers()
+
+    const wrapper = mount(Board, globalStubs)
+    store.players[1].points[0] = 10
+    await wrapper.vm.$nextTick()
+
+    expect(columnDisabled(wrapper, 0)).toBe(false)
+    expect(columnDisabled(wrapper, 1)).toBe(false)
+    expect(columnDisabled(wrapper, 2)).toBe(true)
+  })
+})

@@ -36,6 +36,7 @@
             id="numberOfPlayers"
             label=""
             placeholder=""
+            :disabled="pointIndex > firstUnplayedIndex"
             :value="player.points[pointIndex] === 0 ? '' : player.points[pointIndex]"
             @input="
               (event) =>
@@ -79,7 +80,7 @@ import {
 import { CFormInput } from '@coreui/vue/dist/esm/components/form'
 import type { Player } from '@/models/Player'
 import { CButton } from '@coreui/vue/dist/esm/components/button'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { usePlayersStore } from '@/stores/PlayersStore'
 import CellWithIcons from '@/components/boards/CellWithIcons.vue'
 import CIcon from '@coreui/icons-vue'
@@ -112,6 +113,14 @@ const validatePoints = (evt: FocusEvent, playerIndex: number, pointIndex: number
 const sum = (player: Player): number => {
   return player.points.reduce((curr: number, acc: number) => Number(acc) + Number(curr), 0)
 }
+
+// A column can only be filled in once every earlier column has at least one result
+const firstUnplayedIndex = computed(() => {
+  const index = playersStore.players[0].points.findIndex(
+    (_, i) => !playersStore.players.some((player) => Number(player.points[i]) > 0)
+  )
+  return index === -1 ? playersStore.players[0].points.length : index
+})
 
 const lastGamePlayed = ref<boolean>(false)
 
