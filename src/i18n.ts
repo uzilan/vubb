@@ -37,7 +37,7 @@ export const inter = createI18n({
         decks: 'Decks',
         decks1:
           'UBB is played with several decks of cards shuffled together. The number of decks depends on the number of players',
-        decksFew: '2–4 players: two decks',
+        decksFew: '3–4 players: two decks',
         decksSome: '5–6 players: three decks',
         decksMany: '7–8 players: four decks',
         ubbIs: 'UBB is a card game in which you build trios and straights',
@@ -173,7 +173,7 @@ export const inter = createI18n({
         decks: 'Kortlekar',
         decks1:
           'UBB spelas med flera kortlekar som blandas ihop. Antalet kortlekar beror på antalet spelare',
-        decksFew: '2–4 spelare: två kortlekar',
+        decksFew: '3–4 spelare: två kortlekar',
         decksSome: '5–6 spelare: tre kortlekar',
         decksMany: '7–8 spelare: fyra kortlekar',
         ubbIs: 'UBB är ett kortspel där man bildar trissat och stegar',
