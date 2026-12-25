@@ -62,7 +62,7 @@ export const inter = createI18n({
         setsArePlayedThus1_1:
           'The dealer deals cards to the players and puts the rest of the cards (called ',
         setsArePlayedThus1_2:
-          ') in the middle of the table. The dealer then turn the upmost card and puts it beside the draw pile, in a new pile (called ',
+          ') in the middle of the table. The dealer then turns the upmost card and puts it beside the draw pile, in a new pile (called ',
         setsArePlayedThus1_3: ').',
         setsArePlayedThus2:
           'The player who sits to the left of the dealer start their turn by lifting a card, either the upmost from the draw pile or from the discard pile.',
@@ -71,13 +71,13 @@ export const inter = createI18n({
         setsArePlayedThus3_1: "playing one's cards",
         setsArePlayedThus3_2: ').',
         setsArePlayedThus4:
-          'Lastly, the player discards a card in the discard pile. After that, it is the next players turn.',
+          "Lastly, the player discards a card in the discard pile. After that, it is the next player's turn.",
         setsArePlayedThus5: 'The set continues until one player has no cards left.',
         setsArePlayedThus6:
           'At the end of the set, every player counts their points and registers them in the table. Then the next set begins, and the new dealer is the one sitting to the left of the old dealer.',
         buying1:
           'When a player discards a card in the discard pile, before the next player has drawn a card, every other player gets a chance to buy the most recent thrown card. That card may only be bought if the player whose turn it is does not want it. The player to the left of this player has first dibs, then the next to the left etcetera. When one buys a card from the discard pile, they get to draw an extra card from the draw pile as a payment.',
-        buying2_1: 'The player who just discarded a cart may also but it. (also known as ',
+        buying2_1: 'The player who just discarded a card may also buy it. (also known as ',
         buying2_2: 'buying back',
         buying2_3:
           " the card). One reason for doing so is if a player doesn't have a suitable card to discard. That player is, however, last in priority, and if another player wants to buy that card, they can get it instead.",
@@ -85,7 +85,7 @@ export const inter = createI18n({
           'A player who has played their cards (that is laid down the required combination of trio and straights) may no longer buy any cards.',
         jokers1: 'Jokers can be used as replacements for any card in a series, e.g.',
         jokers2:
-          'A series can contain one joker at most. When a player has played their cards, they can replace a joker that another player had used in a straight if they have the corresponding card in their hand. That idle joker can be used in the same series or in another one. However, the "one joker per serie" rule must be followed nonetheless.',
+          'A series can contain one joker at most. When a player has played their cards, they can replace a joker that another player had used in a straight if they have the corresponding card in their hand. That idle joker can be used in the same series or in another one. However, the "one joker per series" rule must be followed nonetheless.',
         counting1:
           'At the end of the set, that is when one player has no cards left in their hand, all of the other players count their points. This is done by converting the remaining cards they have in their hands to points using the table below, and then summing them up.',
         cards: 'Cards',

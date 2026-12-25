@@ -280,13 +280,13 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
           <CTableDataCell>
             <div class="group">
               <div class="example">
-                <Card code="r3" height="60px" />
-                <Card code="r4" height="60px" />
+                <Card code="h3" height="60px" />
+                <Card code="h4" height="60px" />
                 <Card code="bj" height="60px" />
-                <Card code="r6" height="60px" />
+                <Card code="h6" height="60px" />
               </div>
               <div class="example">
-                <Card code="r5" height="60px" />
+                <Card code="h5" height="60px" />
               </div>
             </div>
           </CTableDataCell>
