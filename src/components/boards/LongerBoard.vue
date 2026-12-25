@@ -31,6 +31,7 @@
             id="numberOfPlayers"
             label=""
             placeholder=""
+            :disabled="pointIndex > firstUnplayedIndex"
             v-model="player.longerPoints[pointIndex]"
             key="pointIndex"
           />
@@ -51,7 +52,7 @@ import {
 } from '@coreui/vue'
 import { CFormInput } from '@coreui/vue/dist/esm/components/form'
 import type { Player } from '@/models/Player'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { usePlayersStore } from '@/stores/PlayersStore'
 
 // Component name for linting
@@ -64,6 +65,14 @@ const playersStore = usePlayersStore()
 const sum = (player: Player): number => {
   return player.longerPoints.reduce((curr: number, acc: number) => Number(acc) + Number(curr), 0)
 }
+
+// A column can only be filled in once every earlier column has at least one result
+const firstUnplayedIndex = computed(() => {
+  const index = playersStore.players[0].longerPoints.findIndex(
+    (_, i) => !playersStore.players.some((player) => Number(player.longerPoints[i]) > 0)
+  )
+  return index === -1 ? playersStore.players[0].longerPoints.length : index
+})
 
 const lastGamePlayed = ref<boolean>(false)
 
