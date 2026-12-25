@@ -17,20 +17,20 @@
     <CModalHeader>
       <CModalTitle>{{ $t('message.resetCertainty') }}</CModalTitle>
     </CModalHeader>
-    <CModalBody>
-      <Reset @reset="resetGame()" />
-    </CModalBody>
+    <CModalFooter>
+      <CButton color="secondary" @click="showReset = false">{{ $t('message.cancel') }}</CButton>
+      <CButton color="danger" @click="resetGame()">{{ $t('message.reset') }}</CButton>
+    </CModalFooter>
   </CModal>
 </template>
 
 <script setup lang="ts">
 import {
   CModal,
-  CModalBody,
+  CModalFooter,
   CModalHeader,
   CModalTitle
 } from '@coreui/vue/dist/esm/components/modal'
-import Reset from '@/components/Reset.vue'
 import { CButton } from '@coreui/vue/dist/esm/components/button'
 import { useAuthStore } from '@/stores/AuthStore'
 import { usePlayersStore } from '@/stores/PlayersStore'
