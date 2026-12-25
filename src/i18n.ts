@@ -34,6 +34,12 @@ export const inter = createI18n({
         buying: 'Buying',
         jokers: 'Jokers',
         counting: 'Counting points',
+        decks: 'Decks',
+        decks1:
+          'UBB is played with several decks of cards shuffled together. The number of decks depends on the number of players',
+        decksFew: '2–4 players: two decks',
+        decksSome: '5–6 players: three decks',
+        decksMany: '7–8 players: four decks',
         ubbIs: 'UBB is a card game in which you build trios and straights',
         trio: 'Trios',
         threeOrMore: 'three or more cards with the same rank, e.g.',
@@ -70,9 +76,12 @@ export const inter = createI18n({
           'The player may now, if they can and desire to, lay down the required combination of trios and straights on the table in front of them (so called ',
         setsArePlayedThus3_1: "playing one's cards",
         setsArePlayedThus3_2: ').',
+        addingToSeries:
+          "Once a player has played their cards, they may also add cards to any series on the table, both their own and other players'.",
         setsArePlayedThus4:
           "Lastly, the player discards a card in the discard pile. After that, it is the next player's turn.",
-        setsArePlayedThus5: 'The set continues until one player has no cards left.',
+        setsArePlayedThus5:
+          'The set continues until one player has no cards left. A player can go out by laying down their last cards; they do not need to discard a final card.',
         setsArePlayedThus6:
           'At the end of the set, every player counts their points and registers them in the table. Then the next set begins, and the new dealer is the one sitting to the left of the old dealer.',
         buying1:
@@ -85,7 +94,7 @@ export const inter = createI18n({
           'A player who has played their cards (that is laid down the required combination of trio and straights) may no longer buy any cards.',
         jokers1: 'Jokers can be used as replacements for any card in a series, e.g.',
         jokers2:
-          'A series can contain one joker at most. When a player has played their cards, they can replace a joker that another player had used in a straight if they have the corresponding card in their hand. That idle joker can be used in the same series or in another one. However, the "one joker per series" rule must be followed nonetheless.',
+          'A series can contain one joker at most. When a player has played their cards, they can replace a joker that another player had used in a straight if they have the corresponding card in their hand. That idle joker can then be added to any series, the same one or another, as long as that series does not already contain a joker.',
         counting1:
           'At the end of the set, that is when one player has no cards left in their hand, all of the other players count their points. This is done by converting the remaining cards they have in their hands to points using the table below, and then summing them up.',
         cards: 'Cards',
@@ -161,6 +170,12 @@ export const inter = createI18n({
         buying: 'Köpa',
         jokers: 'Jokrar',
         counting: 'Poängräkning',
+        decks: 'Kortlekar',
+        decks1:
+          'UBB spelas med flera kortlekar som blandas ihop. Antalet kortlekar beror på antalet spelare',
+        decksFew: '2–4 spelare: två kortlekar',
+        decksSome: '5–6 spelare: tre kortlekar',
+        decksMany: '7–8 spelare: fyra kortlekar',
         ubbIs: 'UBB är ett kortspel där man bildar trissat och stegar',
         trio: 'Trissar',
         threeOrMore: 'tre eller flera kort med samma valör, t ex',
@@ -197,10 +212,12 @@ export const inter = createI18n({
           'Spelaren får nu, om hen kan och vill, lägga ner den erfordrade kombination av trissar och stegar på bordet framför sig (man ',
         setsArePlayedThus3_1: 'lägger ner ',
         setsArePlayedThus3_2: 'korten).',
+        addingToSeries:
+          'När en spelare har lagt ner sina kort får hen även lägga till kort i alla serier på bordet, både sina egna och andra spelares.',
         setsArePlayedThus4:
           'Sist slänger spelaren ett kort i slänghögen. Därefter är det nästa spelarens tur.',
         setsArePlayedThus5:
-          'Omgången fortsätter till en spelare har gjort sig av med alla sina kort.',
+          'Omgången fortsätter till en spelare har gjort sig av med alla sina kort. Man kan gå ut genom att lägga ner sina sista kort; man behöver inte slänga ett sista kort.',
         setsArePlayedThus6:
           'Vid omgångens slut räknar alla spelare sina poäng och registrerar dem i tabellen. Därefter börjar nästa omgång, och den nya dealer är den som sitter til vänster om den gamla dealern.',
         buying1:
@@ -213,7 +230,7 @@ export const inter = createI18n({
           'Spelare som har lagt ner korten (dvs spelade den erfordrade kombinationen av trissar och stegar) får inte längre köpa några kort.',
         jokers1: 'Jokrarna kan användas som ersättare för vilket kort som helst i en serie, t ex',
         jokers2:
-          'En serie kan innehålla högst en joker. När en spelare lagt ner sina serier, kan hen byta ut en joker som en annan spelare använt i en stege om hen har motsvarande kort i handen. Den frigjorda jokern kan då användas i samma eller en annan serie. Dock måste "en joker per serie"-regeln följas även då.',
+          'En serie kan innehålla högst en joker. När en spelare lagt ner sina serier, kan hen byta ut en joker som en annan spelare använt i en stege om hen har motsvarande kort i handen. Den frigjorda jokern kan sedan läggas till i vilken serie som helst, samma eller en annan, så länge den serien inte redan innehåller en joker.',
         counting1:
           'Vid omgångens slut, dvs när en spelare inte har några kort kvar i handen, räknar alla andra spelare sina poäng. Detta görs genom att varje spelare konverterar de kort de har kvar i handen till poäng mha av tabellen nedan och summerar ihop dem.',
         cards: 'Kort',
