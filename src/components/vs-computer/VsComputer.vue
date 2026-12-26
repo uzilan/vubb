@@ -2,6 +2,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CButton } from '@coreui/vue'
+import CIcon from '@coreui/icons-vue'
+import { cilExitToApp, cilList } from '@coreui/icons'
 import {
   CModal,
   CModalFooter,
@@ -281,12 +283,12 @@ onUnmounted(() => window.removeEventListener('resize', measure))
     <div class="top-row">
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
       <div class="top-buttons">
-        <button type="button" class="scores-btn" @click="showScores = true">
-          {{ $t('message.vs.scores') }}
-        </button>
-        <button type="button" class="scores-btn quit-btn" @click="showQuit = true">
-          {{ $t('message.vs.quit') }}
-        </button>
+        <CButton color="primary" class="top-btn" @click="showScores = true">
+          <CIcon :icon="cilList" class="me-1" />{{ $t('message.vs.scores') }}
+        </CButton>
+        <CButton color="primary" class="top-btn quit-btn" @click="showQuit = true">
+          <CIcon :icon="cilExitToApp" class="me-1" />{{ $t('message.vs.quit') }}
+        </CButton>
       </div>
     </div>
     <Opponents class="area-opponents" :players="view.players" :actor="turn" />
@@ -429,17 +431,21 @@ onUnmounted(() => window.removeEventListener('resize', measure))
 .strip {
   flex: 1;
 }
-.scores-btn {
-  font-size: 12px;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  background: white;
-  padding: 0 6px;
+/* Same as the score tracker's header buttons (Start.vue .top-bar). */
+.top-btn {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.top-btn :deep(.icon) {
+  width: 14px;
+  height: 14px;
 }
 .top-buttons {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .area-actions :deep(.buy-bar) {
   flex-wrap: wrap;
