@@ -32,7 +32,11 @@ beforeEach(() => {
   vi.stubGlobal('__BUILD_NUMBER__', '1')
   vi.stubGlobal('__BUILD_DATE__', 'today')
   setActivePinia(createPinia())
-  useAuthStore().user = { uid: 'u1', displayName: 'Alice' } as User
+  useAuthStore().user = {
+    uid: 'u1',
+    displayName: 'Alice',
+    email: 'uzi.landsmann@gmail.com'
+  } as User
 })
 
 afterEach(() => {
@@ -57,7 +61,7 @@ describe('Start vs computer', () => {
 
   test('falls back to a translated name without a display name', async () => {
     inter.global.locale = 'sv'
-    useAuthStore().user = { uid: 'u1', displayName: null } as User
+    useAuthStore().user = { ...useAuthStore().user!, displayName: null } as User
     const wrapper = mountStart()
 
     await wrapper.get('.play-vs').trigger('click')
@@ -66,7 +70,7 @@ describe('Start vs computer', () => {
   })
 
   test('falls back to a translated name with an empty display name', async () => {
-    useAuthStore().user = { uid: 'u1', displayName: '' } as User
+    useAuthStore().user = { ...useAuthStore().user!, displayName: '' } as User
     const wrapper = mountStart()
 
     await wrapper.get('.play-vs').trigger('click')
@@ -107,6 +111,16 @@ describe('Start vs computer', () => {
 
     expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
     expect(vsStore.game).toBe(game)
+  })
+
+  test('is not offered to other accounts', () => {
+    useAuthStore().user = { uid: 'u2', displayName: 'Bob', email: 'bob@example.com' } as User
+    useVsComputerStore().start('Bob')
+
+    const wrapper = mountStart()
+
+    expect(wrapper.find('.play-vs').exists()).toBe(false)
+    expect(wrapper.find('vs-computer-stub').exists()).toBe(false)
   })
 
   test('keeps a saved game hidden until signed in', () => {

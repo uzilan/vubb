@@ -15,7 +15,7 @@
     <VsComputer v-if="vsActive" @back="vsOpen = false" />
     <template v-else-if="authStore.user">
       <CButton
-        v-if="vsStore.game && playersStore.players.length"
+        v-if="canPlayVs && vsStore.game && playersStore.players.length"
         color="success"
         class="play-vs"
         @click="openVs"
@@ -58,7 +58,7 @@
             <span class="radio-label">{{ $t('message.longerUbb') }}</span>
           </div>
         </div>
-        <CButton color="success" class="play-vs" @click="openVs">
+        <CButton v-if="canPlayVs" color="success" class="play-vs" @click="openVs">
           {{ $t(vsStore.game ? 'message.vs.resume' : 'message.vs.play') }}
         </CButton>
         <Players />
@@ -123,9 +123,12 @@ const gamesStore = useGamesStore()
 const vsStore = useVsComputerStore()
 const { t } = useI18n()
 /** Not persisted: a saved game waits behind its resume button. */
+/** Vs computer is only offered to this account for now. */
+const VS_COMPUTER_EMAIL = 'uzi.landsmann@gmail.com'
+const canPlayVs = computed(() => authStore.user?.email === VS_COMPUTER_EMAIL)
 const vsOpen = ref(false)
 /** The vs-computer table takes over the whole screen. */
-const vsActive = computed(() => vsOpen.value && !!authStore.user && !!vsStore.game)
+const vsActive = computed(() => vsOpen.value && canPlayVs.value && !!vsStore.game)
 const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)
 const activeTab = ref('normal-board')
 const buildNumber = __BUILD_NUMBER__
