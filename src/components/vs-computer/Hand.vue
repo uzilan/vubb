@@ -66,7 +66,7 @@ function onMove(event: PointerEvent) {
   const index = others.filter((el) => {
     const rect = el.getBoundingClientRect()
     if (rect.bottom < event.clientY) return true
-    return rect.top <= event.clientY + 20 && rect.left + rect.width / 2 < event.clientX
+    return rect.top <= event.clientY && rect.left + rect.width / 2 < event.clientX
   }).length
 
   const order = (current.order ?? props.cards.map((card) => card.id)).filter(
@@ -156,14 +156,15 @@ function onUp() {
 }
 .hand-card {
   touch-action: none;
-  transition: transform 0.1s;
   cursor: pointer;
 }
 .hand-card :deep(img) {
   pointer-events: none;
   -webkit-user-drag: none;
+  transition: transform 0.1s;
 }
-.hand-card.selected {
+/* lifts the image, not the card, whose box is measured for the drop position */
+.hand-card.selected :deep(img) {
   transform: translateY(-10px);
   outline: 2px solid hsla(160, 100%, 37%, 1);
   border-radius: 4px;

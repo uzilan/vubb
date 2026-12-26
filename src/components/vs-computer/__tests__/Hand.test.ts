@@ -95,6 +95,24 @@ describe('Hand', () => {
     expect(wrapper.emitted('select')).toBeUndefined()
   })
 
+  test('dropping near the bottom of a row ignores the row below', async () => {
+    const many = ['c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map((code, i) => ({ id: i + 10, code }))
+    const wrapper = mountHand({ cards: many })
+    // two rows of three, 2px apart
+    wrapper.findAll('.hand-card').forEach((found, i) => {
+      const top = i < 3 ? 0 : 66
+      found.element.getBoundingClientRect = () =>
+        ({ left: (i % 3) * 40, width: 40, top, bottom: top + 64 }) as DOMRect
+    })
+    const target = card(wrapper, 0)
+
+    await target.trigger('pointerdown', { clientX: 20, clientY: 50 })
+    await target.trigger('pointermove', { clientX: 105, clientY: 50 })
+    await target.trigger('pointerup', { clientX: 105, clientY: 50 })
+
+    expect(wrapper.emitted('reorder')).toEqual([[[11, 12, 10, 13, 14, 15]]])
+  })
+
   test('dragging keeps hidden cards in place', async () => {
     const wrapper = mountHand({ hidden: [11] })
 
