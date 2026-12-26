@@ -145,6 +145,8 @@ function addToSeries(
   if (!player.hasPlayed) return fail('notPlayedYet')
   const series = state.table.find(({ id }) => id === move.seriesId)
   if (!series) return fail('noSuchSeries')
+  // A move that changes nothing could be repeated forever.
+  if (!move.cardIds.length) return fail('invalidSeries')
   const picked = takeCards(player.hand, move.cardIds)
   if (!picked) return fail('cardNotInHand')
   const result = extendSeries(series, picked.taken, move.jokerEnd)
@@ -155,7 +157,7 @@ function addToSeries(
     cards: result.cards,
     joker: result.joker
   })
-  const next = acted({ ...state, table }, seat, move.type, picked.taken[0]?.code)
+  const next = acted({ ...state, table }, seat, move.type, picked.taken[0].code)
   return endIfOut(updatePlayer(next, seat, { hand: picked.rest }), seat)
 }
 

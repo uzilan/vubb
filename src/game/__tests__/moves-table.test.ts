@@ -194,6 +194,13 @@ describe('adding to a series', () => {
     )
   })
 
+  it('rejects adding no cards', () => {
+    const before = playing(['c9'], { table, hasPlayed: true })
+    expect(apply(before, 0, { type: 'addToSeries', seriesId: 0, cardIds: [] })).toEqual(
+      reject('invalidSeries')
+    )
+  })
+
   it('ends the set when the last card is added', () => {
     const before = playing(['c9'], { table, hasPlayed: true })
     const next = play(before, 0, add(before))
