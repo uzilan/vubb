@@ -34,6 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   useVsComputerStore().quit()
+  inter.global.locale = 'en'
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
@@ -51,13 +52,14 @@ describe('Start vs computer', () => {
     expect(wrapper.find('.build-info').exists()).toBe(false)
   })
 
-  test('falls back to "You" without a display name', async () => {
+  test('falls back to a translated name without a display name', async () => {
+    inter.global.locale = 'sv'
     useAuthStore().user = { uid: 'u1', displayName: null } as User
     const wrapper = mountStart()
 
     await wrapper.get('.play-vs').trigger('click')
 
-    expect(useVsComputerStore().game!.players[0].name).toBe('You')
+    expect(useVsComputerStore().game!.players[0].name).toBe('Du')
   })
 
   test('keeps a saved game hidden until signed in', () => {

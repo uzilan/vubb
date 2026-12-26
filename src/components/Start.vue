@@ -53,7 +53,7 @@
         <CButton
           color="success"
           class="play-vs"
-          @click="vsStore.start(authStore.user.displayName ?? 'You')"
+          @click="vsStore.start(authStore.user.displayName ?? $t('message.vs.you'))"
         >
           {{ $t('message.vs.play') }}
         </CButton>
