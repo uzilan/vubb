@@ -144,7 +144,49 @@ export const inter = createI18n({
           yourTurn: 'your turn',
           sortSuit: 'By suit',
           sortRank: 'By rank',
-          sortCustom: 'Your order'
+          sortCustom: 'Your order',
+          play: 'Play vs computer',
+          scores: 'Scores',
+          buyQuestion: 'Buy {card}? You also draw an extra card',
+          buy: 'Buy',
+          pass: 'Pass',
+          hintDraw: 'Draw from the pile or take the discard',
+          hintSelect: 'Select a card to discard',
+          hintTapDiscard: 'Tap the discard pile to discard it',
+          hintAddOrDiscard: 'Select a card to add to a series or discard',
+          hintTapSeriesOrDiscard: 'Tap a series to add it, or the discard pile to discard it',
+          you: 'You',
+          quit: 'Quit game',
+          layDown: 'Lay down',
+          cardCount: '{n} cards',
+          emptyTable: 'No series on the table yet',
+          drawLabel: 'Draw',
+          discardLabel: 'Discard',
+          toPortrait: 'Switch to portrait',
+          toLandscape: 'Switch to landscape',
+          action: {
+            takeDiscard: '{name} took {card} from the discard pile',
+            drawPile: '{name} drew from the pile',
+            buy: '{name} bought {card}',
+            pass: '{name} passed',
+            layDown: '{name} laid down',
+            addToSeries: '{name} added {card} to a series',
+            swapJoker: '{name} swapped {card} for a joker',
+            discard: '{name} discarded {card}'
+          },
+          reason: {
+            invalidSeries: 'Those cards do not make a valid series.',
+            tooManyJokers: 'A series can have only one joker.',
+            jokerEndNeeded: 'Choose which end the joker goes to.',
+            notYourTurn: 'It is not your turn.',
+            wrongPhase: 'You cannot do that now.',
+            cardNotInHand: 'That card is not in your hand.',
+            alreadyPlayed: 'You have already laid down.',
+            notPlayedYet: 'You have to lay down first.',
+            wrongCombination: 'That is not the combination for this set.',
+            jokerMismatch: 'That card does not match the joker.',
+            noSuchSeries: 'That series is not on the table.'
+          }
         }
       }
     },
@@ -288,7 +330,50 @@ export const inter = createI18n({
           yourTurn: 'din tur',
           sortSuit: 'Efter färg',
           sortRank: 'Efter valör',
-          sortCustom: 'Din ordning'
+          sortCustom: 'Din ordning',
+          play: 'Spela mot datorn',
+          scores: 'Poäng',
+          buyQuestion: 'Köpa {card}? Du drar också ett extra kort',
+          buy: 'Köp',
+          pass: 'Avstå',
+          hintDraw: 'Dra från högen eller ta det slängda kortet',
+          hintSelect: 'Välj ett kort att slänga',
+          hintTapDiscard: 'Tryck på slänghögen för att slänga det',
+          hintAddOrDiscard: 'Välj ett kort att lägga till en serie eller slänga',
+          hintTapSeriesOrDiscard:
+            'Tryck på en serie för att lägga till det, eller på slänghögen för att slänga det',
+          you: 'Du',
+          quit: 'Avsluta spelet',
+          layDown: 'Lägg ner',
+          cardCount: '{n} kort',
+          emptyTable: 'Inga serier på bordet än',
+          drawLabel: 'Dra',
+          discardLabel: 'Slänghög',
+          toPortrait: 'Byt till stående',
+          toLandscape: 'Byt till liggande',
+          action: {
+            takeDiscard: '{name} tog {card} från slänghögen',
+            drawPile: '{name} drog från högen',
+            buy: '{name} köpte {card}',
+            pass: '{name} avstod',
+            layDown: '{name} lade ner',
+            addToSeries: '{name} lade till {card} i en serie',
+            swapJoker: '{name} bytte {card} mot en joker',
+            discard: '{name} slängde {card}'
+          },
+          reason: {
+            invalidSeries: 'De korten bildar ingen giltig serie.',
+            tooManyJokers: 'En serie får bara ha en joker.',
+            jokerEndNeeded: 'Välj i vilken ände jokern ska ligga.',
+            notYourTurn: 'Det är inte din tur.',
+            wrongPhase: 'Det går inte att göra just nu.',
+            cardNotInHand: 'Du har inte det kortet på handen.',
+            alreadyPlayed: 'Du har redan lagt ner.',
+            notPlayedYet: 'Du måste lägga ner först.',
+            wrongCombination: 'Det är inte rätt kombination för den här omgången.',
+            jokerMismatch: 'Kortet motsvarar inte jokern.',
+            noSuchSeries: 'Den serien finns inte på bordet.'
+          }
         }
       }
     }
