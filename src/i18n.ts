@@ -137,7 +137,15 @@ export const inter = createI18n({
 
         resetCertainty: 'Are you certain you want to restart?',
         reset: 'Restart',
-        cancel: 'Cancel'
+        cancel: 'Cancel',
+
+        vs: {
+          yourHand: 'Your hand ({n})',
+          yourTurn: 'your turn',
+          sortSuit: 'By suit',
+          sortRank: 'By rank',
+          sortCustom: 'Your order'
+        }
       }
     },
     sv: {
@@ -273,7 +281,15 @@ export const inter = createI18n({
 
         resetCertainty: 'Är du säker på att du vill starta om?',
         reset: 'Starta om',
-        cancel: 'Avbryt'
+        cancel: 'Avbryt',
+
+        vs: {
+          yourHand: 'Din hand ({n})',
+          yourTurn: 'din tur',
+          sortSuit: 'Efter färg',
+          sortRank: 'Efter valör',
+          sortCustom: 'Din ordning'
+        }
       }
     }
   }

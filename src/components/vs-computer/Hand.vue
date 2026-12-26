@@ -1,0 +1,176 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import Card from '@/components/instructions/Card.vue'
+import type { Card as PlayingCard } from '@/game/cards'
+import { useVsComputerStore, type SortMode } from '@/stores/VsComputerStore'
+
+const DRAG_THRESHOLD = 8
+
+const props = defineProps<{
+  cards: PlayingCard[]
+  selected: number | null
+  hidden: number[]
+  isTurn: boolean
+}>()
+
+const emit = defineEmits<{
+  select: [id: number | null]
+  reorder: [ids: number[]]
+}>()
+
+const store = useVsComputerStore()
+
+const sortLabels: Record<SortMode, string> = {
+  suit: 'message.vs.sortSuit',
+  rank: 'message.vs.sortRank',
+  custom: 'message.vs.sortCustom'
+}
+
+function cycleSort() {
+  const modes: SortMode[] = store.customOrder.length ? ['suit', 'rank', 'custom'] : ['suit', 'rank']
+  store.setSort(modes[(modes.indexOf(store.sortMode) + 1) % modes.length])
+}
+
+const handEl = ref<HTMLElement>()
+/** `order` is set once the pointer has moved far enough to count as a drag. */
+const drag = ref<{ id: number; x: number; y: number; order: number[] | null } | null>(null)
+
+const visibleCards = computed(() => {
+  const order = drag.value?.order
+  const cards = order
+    ? order.flatMap((id) => props.cards.filter((card) => card.id === id))
+    : props.cards
+  return cards.filter((card) => !props.hidden.includes(card.id))
+})
+
+// The hand, not the card, captures the pointer: cards move in the DOM while dragging.
+function onDown(event: PointerEvent, id: number) {
+  try {
+    handEl.value!.setPointerCapture(event.pointerId)
+  } catch {
+    // capture can fail for synthetic events; dragging still works without it
+  }
+  drag.value = { id, x: event.clientX, y: event.clientY, order: null }
+}
+
+function onMove(event: PointerEvent) {
+  const current = drag.value
+  if (!current) return
+  const distance = Math.hypot(event.clientX - current.x, event.clientY - current.y)
+  if (!current.order && distance < DRAG_THRESHOLD) return
+
+  // count the other cards that come before the pointer in reading order
+  const others = [...handEl.value!.querySelectorAll<HTMLElement>('.hand-card')].filter(
+    (el) => Number(el.dataset.id) !== current.id
+  )
+  const index = others.filter((el) => {
+    const rect = el.getBoundingClientRect()
+    if (rect.bottom < event.clientY) return true
+    return rect.top <= event.clientY + 20 && rect.left + rect.width / 2 < event.clientX
+  }).length
+
+  const order = (current.order ?? props.cards.map((card) => card.id)).filter(
+    (id) => id !== current.id
+  )
+  const anchor = others[index]
+  const insertAt = anchor ? order.indexOf(Number(anchor.dataset.id)) : order.length
+  order.splice(insertAt, 0, current.id)
+  current.order = order
+}
+
+function onUp() {
+  const current = drag.value
+  drag.value = null
+  if (!current) return
+  if (current.order) emit('reorder', current.order)
+  else emit('select', current.id === props.selected ? null : current.id)
+}
+</script>
+
+<template>
+  <div class="hand">
+    <div class="hand-head" :class="{ 'is-current': isTurn }">
+      <span
+        >{{ $t('message.vs.yourHand', { n: visibleCards.length })
+        }}<b v-if="isTurn"> · {{ $t('message.vs.yourTurn') }}</b></span
+      >
+      <button type="button" class="sort" @click="cycleSort">
+        {{ $t(sortLabels[store.sortMode]) }}
+      </button>
+    </div>
+    <div
+      ref="handEl"
+      class="hand-cards"
+      @pointermove="onMove"
+      @pointerup="onUp"
+      @pointercancel="drag = null"
+    >
+      <div
+        v-for="card in visibleCards"
+        :key="card.id"
+        class="hand-card"
+        :class="{
+          selected: card.id === selected,
+          dragging: drag?.order && drag.id === card.id
+        }"
+        :data-id="card.id"
+        @pointerdown="onDown($event, card.id)"
+      >
+        <Card :code="card.code" height="64px" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.hand {
+  width: fit-content;
+  max-width: 100%;
+}
+.hand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.hand-head.is-current {
+  outline: 2px solid hsla(160, 100%, 37%, 1);
+  background: hsla(160, 100%, 37%, 0.12);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.sort {
+  font-size: 12px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background: white;
+  padding: 0 6px;
+}
+.hand-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 6px 0;
+}
+.hand-card {
+  touch-action: none;
+  transition: transform 0.1s;
+  cursor: pointer;
+}
+.hand-card :deep(img) {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.hand-card.selected {
+  transform: translateY(-10px);
+  outline: 2px solid hsla(160, 100%, 37%, 1);
+  border-radius: 4px;
+}
+.hand-card.dragging {
+  opacity: 0.6;
+  transform: scale(1.08);
+  z-index: 2;
+}
+</style>

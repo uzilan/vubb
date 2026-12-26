@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { mount } from '@vue/test-utils'
+
+vi.mock('firebase/compat/app', () => ({
+  default: { firestore: vi.fn() }
+}))
+
+import Hand from '@/components/vs-computer/Hand.vue'
+import { inter } from '@/i18n'
+import { useVsComputerStore } from '@/stores/VsComputerStore'
+
+const cards = ['c2', 'c3', 'c4'].map((code, i) => ({ id: i + 10, code }))
+
+const mountHand = (props = {}) =>
+  mount(Hand, {
+    props: { cards, selected: null, hidden: [], isTurn: false, ...props },
+    global: { plugins: [inter] }
+  })
+
+type Wrapper = ReturnType<typeof mountHand>
+
+const card = (wrapper: Wrapper, index: number) => wrapper.findAll('.hand-card')[index]
+
+/** jsdom has no layout: lay the cards out as 40px wide boxes side by side. */
+const layOut = (wrapper: Wrapper) =>
+  wrapper.findAll('.hand-card').forEach((found, i) => {
+    found.element.getBoundingClientRect = () =>
+      ({ left: i * 40, width: 40, top: 0, bottom: 64 }) as DOMRect
+  })
+
+/** Presses the card at `index`, moves the pointer `dx` pixels to the right and lets go. */
+const gesture = async (wrapper: Wrapper, index: number, dx = 0) => {
+  layOut(wrapper)
+  const target = card(wrapper, index)
+  const x = index * 40 + 20
+  await target.trigger('pointerdown', { clientX: x, clientY: 30 })
+  if (dx) await target.trigger('pointermove', { clientX: x + dx, clientY: 30 })
+  await target.trigger('pointerup', { clientX: x + dx, clientY: 30 })
+}
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+})
+
+describe('Hand', () => {
+  test('tapping a card selects it', async () => {
+    const wrapper = mountHand()
+
+    await gesture(wrapper, 1)
+
+    expect(wrapper.emitted('select')).toEqual([[11]])
+  })
+
+  test('tapping the selected card deselects it', async () => {
+    const wrapper = mountHand({ selected: 11 })
+
+    expect(card(wrapper, 1).classes()).toContain('selected')
+    await gesture(wrapper, 1)
+
+    expect(wrapper.emitted('select')).toEqual([[null]])
+  })
+
+  test('hidden cards are left out and not counted', () => {
+    const wrapper = mountHand({ hidden: [11] })
+
+    expect(wrapper.findAll('.hand-card')).toHaveLength(2)
+    expect(wrapper.text()).toContain('Your hand (2)')
+    expect(wrapper.text()).not.toContain('your turn')
+  })
+
+  test('shows when it is your turn', () => {
+    const wrapper = mountHand({ isTurn: true })
+
+    expect(wrapper.text()).toContain('Your hand (3) · your turn')
+    expect(wrapper.find('.is-current').exists()).toBe(true)
+  })
+
+  test('a move shorter than 8px is still a tap', async () => {
+    const wrapper = mountHand()
+
+    await gesture(wrapper, 0, 3)
+
+    expect(wrapper.emitted('select')).toEqual([[10]])
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+  })
+
+  test('dragging past the next card swaps them', async () => {
+    const wrapper = mountHand()
+
+    await gesture(wrapper, 0, 45)
+
+    expect(wrapper.emitted('reorder')).toEqual([[[11, 10, 12]]])
+    expect(wrapper.emitted('select')).toBeUndefined()
+  })
+
+  test('dragging keeps hidden cards in place', async () => {
+    const wrapper = mountHand({ hidden: [11] })
+
+    await gesture(wrapper, 0, 45)
+
+    expect(wrapper.emitted('reorder')).toEqual([[[11, 12, 10]]])
+  })
+
+  test('a cancelled drag changes nothing', async () => {
+    const wrapper = mountHand()
+    layOut(wrapper)
+    const target = card(wrapper, 0)
+
+    await target.trigger('pointerdown', { clientX: 20, clientY: 30 })
+    await target.trigger('pointermove', { clientX: 65, clientY: 30 })
+    await target.trigger('pointercancel')
+    await target.trigger('pointerup')
+
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+    expect(wrapper.emitted('select')).toBeUndefined()
+  })
+
+  test('sort cycles suit and rank without a custom order', async () => {
+    const store = useVsComputerStore()
+    const button = mountHand().get('button')
+
+    expect(button.text()).toBe('By suit')
+    await button.trigger('click')
+    expect(store.sortMode).toBe('rank')
+    expect(button.text()).toBe('By rank')
+    await button.trigger('click')
+    expect(store.sortMode).toBe('suit')
+  })
+
+  test('sort includes your own order once there is one', async () => {
+    const store = useVsComputerStore()
+    store.setCustomOrder([12, 11, 10])
+    store.setSort('rank')
+    const button = mountHand().get('button')
+
+    await button.trigger('click')
+
+    expect(store.sortMode).toBe('custom')
+    expect(button.text()).toBe('Your order')
+  })
+})

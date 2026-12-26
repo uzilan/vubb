@@ -1,0 +1,30 @@
+import { describe, expect, test, vi } from 'vitest'
+
+vi.mock('firebase/compat/app', () => ({
+  default: { firestore: vi.fn() }
+}))
+
+import { orderHand } from '@/components/vs-computer/orderHand'
+
+const cards = ['ck', 'bj', 'd2', 'c2'].map((code, id) => ({ id, code }))
+const codes = (hand: typeof cards) => hand.map((card) => card.code)
+
+describe('orderHand', () => {
+  test('by suit, then rank, jokers last', () => {
+    expect(codes(orderHand(cards, 'suit', []))).toEqual(['c2', 'ck', 'd2', 'bj'])
+  })
+
+  test('by rank, then suit, jokers last', () => {
+    expect(codes(orderHand(cards, 'rank', []))).toEqual(['c2', 'd2', 'ck', 'bj'])
+  })
+
+  test('custom order first, other cards after in their original order', () => {
+    expect(codes(orderHand(cards, 'custom', [2, 0]))).toEqual(['d2', 'ck', 'bj', 'c2'])
+  })
+
+  test('leaves the given array untouched', () => {
+    orderHand(cards, 'suit', [])
+
+    expect(codes(cards)).toEqual(['ck', 'bj', 'd2', 'c2'])
+  })
+})
