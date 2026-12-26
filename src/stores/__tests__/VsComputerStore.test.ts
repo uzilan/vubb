@@ -185,6 +185,19 @@ describe('resume after a reload', () => {
   })
 })
 
+describe('open', () => {
+  test('is saved with the game and cleared on quit', () => {
+    const store = useVsComputerStore()
+    store.start('Uzi')
+    store.open = true
+
+    expect(store.$state.open).toBe(true)
+    store.quit()
+
+    expect(store.open).toBe(false)
+  })
+})
+
 describe('quit', () => {
   test('drops the game and the pending move', () => {
     const store = storeWith(drawState(1))

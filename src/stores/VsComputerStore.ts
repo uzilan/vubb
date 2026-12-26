@@ -30,7 +30,9 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
     error: null as Reason | null,
     sortMode: 'suit' as SortMode,
     /** Card ids. */
-    customOrder: [] as number[]
+    customOrder: [] as number[],
+    /** The table is on screen; persisted so a reload comes back to it. */
+    open: false
   }),
   actions: {
     setSort(mode: SortMode) {
@@ -74,6 +76,7 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
       cancelTimer()
       this.game = null
       this.error = null
+      this.open = false
     },
     /** Schedules the next computer move, if it is a computer's turn and none is pending. */
     resume() {
@@ -97,5 +100,5 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
     }
   },
 
-  persist: { pick: ['game', 'sortMode', 'customOrder'] }
+  persist: { pick: ['game', 'sortMode', 'customOrder', 'open'] }
 })

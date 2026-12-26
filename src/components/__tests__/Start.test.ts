@@ -149,6 +149,16 @@ describe('Start vs computer', () => {
     expect(useVsComputerStore().game).toBeNull()
   })
 
+  test('comes back to the table after a reload when it was open', () => {
+    const vsStore = useVsComputerStore()
+    vsStore.start('Alice')
+    vsStore.open = true
+
+    const wrapper = mountStart()
+
+    expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
+  })
+
   test('offers to resume a saved game on the welcome screen', () => {
     useVsComputerStore().start('Alice', 5)
 

@@ -12,7 +12,7 @@
     <img v-if="showWelcome" src="/ubb.png" class="welcome-logo" alt="UBB" />
     <h1 v-if="showWelcome">{{ $t('message.welcome') }}</h1>
 
-    <VsComputer v-if="vsActive" @back="vsOpen = false" />
+    <VsComputer v-if="vsActive" @back="vsStore.open = false" />
     <template v-else-if="authStore.user">
       <CButton
         v-if="canPlayVs && vsStore.game && playersStore.players.length"
@@ -136,10 +136,8 @@ const { t } = useI18n()
 /** Vs computer is only offered to this account for now. */
 const VS_COMPUTER_EMAIL = 'uzi.landsmann@gmail.com'
 const canPlayVs = computed(() => authStore.user?.email === VS_COMPUTER_EMAIL)
-/** Not persisted: a saved game waits behind its resume button. */
-const vsOpen = ref(false)
 /** The vs-computer table takes over the whole screen. */
-const vsActive = computed(() => vsOpen.value && canPlayVs.value && !!vsStore.game)
+const vsActive = computed(() => vsStore.open && canPlayVs.value && !!vsStore.game)
 const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)
 const activeTab = ref('normal-board')
 const buildNumber = __BUILD_NUMBER__
@@ -157,7 +155,7 @@ const openVs = () => {
       authStore.user!.displayName || t('message.vs.you'),
       playersStore.numberOfPlayers - 1
     )
-  vsOpen.value = true
+  vsStore.open = true
 }
 
 /** Start under the player slider: a vs computer game or the score tracker. */
