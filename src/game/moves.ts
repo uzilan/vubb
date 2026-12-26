@@ -1,6 +1,13 @@
-import { shuffle, type Card, type Rng } from './cards'
+import { rankOf, shuffle, suitOf, type Card, type Rng } from './cards'
 import { handPoints } from './scoring'
-import type { JokerEnd, Reason } from './series'
+import {
+  checkStraight,
+  checkTrio,
+  extendSeries,
+  type JokerEnd,
+  type Reason,
+  type Series
+} from './series'
 import { actor, SETS, type GameState, type LastAction, type PlayerState } from './state'
 
 export interface LayDownGroup {
@@ -85,6 +92,111 @@ function buyers({ players, current }: GameState): number[] {
     .filter((seat) => !players[seat].hasPlayed)
 }
 
+/** Splits the hand into the cards with these ids and the rest; null if an id is missing or twice. */
+function takeCards(hand: Card[], ids: number[]): { taken: Card[]; rest: Card[] } | null {
+  const taken = ids.flatMap((id) => hand.filter((card) => card.id === id))
+  if (taken.length !== ids.length || new Set(ids).size !== ids.length) return null
+  return { taken, rest: hand.filter((card) => !taken.includes(card)) }
+}
+
+const replaceSeries = (table: Series[], changed: Series): Series[] =>
+  table.map((series) => (series.id === changed.id ? changed : series))
+
+/** Going out on the table needs no discard. */
+const endIfOut = (state: GameState, seat: number): MoveResult =>
+  ok(state.players[seat].hand.length ? state : endSet(state))
+
+function layDown(state: GameState, seat: number, groups: LayDownGroup[]): MoveResult {
+  const player = state.players[seat]
+  if (player.hasPlayed) return fail('alreadyPlayed')
+  const { trios, straights } = SETS[state.setIndex]
+  const count = (kind: Series['kind']) => groups.filter((group) => group.kind === kind).length
+  if (count('trio') !== trios || count('straight') !== straights) return fail('wrongCombination')
+  const picked = takeCards(
+    player.hand,
+    groups.flatMap((group) => group.cardIds)
+  )
+  if (!picked) return fail('cardNotInHand')
+
+  const laid: Series[] = []
+  for (const { kind, cardIds, jokerEnd } of groups) {
+    const cards = cardIds.map((id) => picked.taken.find((card) => card.id === id)!)
+    const result = kind === 'trio' ? checkTrio(cards) : checkStraight(cards, jokerEnd)
+    if (!result.ok) return fail(result.reason)
+    const id = state.nextSeriesId + laid.length
+    laid.push({ id, owner: seat, kind, cards: result.cards, joker: result.joker })
+  }
+  const next = updatePlayer(acted(state, seat, 'layDown'), seat, {
+    hand: picked.rest,
+    hasPlayed: true
+  })
+  return endIfOut(
+    { ...next, table: [...state.table, ...laid], nextSeriesId: state.nextSeriesId + laid.length },
+    seat
+  )
+}
+
+function addToSeries(
+  state: GameState,
+  seat: number,
+  move: Extract<Move, { type: 'addToSeries' }>
+): MoveResult {
+  const player = state.players[seat]
+  if (!player.hasPlayed) return fail('notPlayedYet')
+  const series = state.table.find(({ id }) => id === move.seriesId)
+  if (!series) return fail('noSuchSeries')
+  const picked = takeCards(player.hand, move.cardIds)
+  if (!picked) return fail('cardNotInHand')
+  const result = extendSeries(series, picked.taken, move.jokerEnd)
+  if (!result.ok) return fail(result.reason)
+
+  const table = replaceSeries(state.table, {
+    ...series,
+    cards: result.cards,
+    joker: result.joker
+  })
+  const next = acted({ ...state, table }, seat, move.type, picked.taken[0]?.code)
+  return endIfOut(updatePlayer(next, seat, { hand: picked.rest }), seat)
+}
+
+function swapJoker(
+  state: GameState,
+  seat: number,
+  move: Extract<Move, { type: 'swapJoker' }>
+): MoveResult {
+  const player = state.players[seat]
+  if (!player.hasPlayed) return fail('notPlayedYet')
+  const source = state.table.find(({ id }) => id === move.seriesId)
+  if (!source) return fail('noSuchSeries')
+  const picked = takeCards(player.hand, [move.cardId])
+  if (!picked) return fail('cardNotInHand')
+  const [card] = picked.taken
+  const { kind, joker } = source
+  if (
+    kind !== 'straight' ||
+    !joker ||
+    rankOf(card.code) !== joker.rank ||
+    suitOf(card.code) !== joker.suit
+  )
+    return fail('jokerMismatch')
+
+  const freed = source.cards.find(({ id }) => id === joker.cardId)!
+  const swapped = replaceSeries(state.table, {
+    ...source,
+    cards: source.cards.map((other) => (other === freed ? card : other)),
+    joker: null
+  })
+  // Looked up after the swap, so the joker can go back into the straight it came from.
+  const target = swapped.find(({ id }) => id === move.jokerTo.seriesId)
+  if (!target) return fail('noSuchSeries')
+  const result = extendSeries(target, [freed], move.jokerTo.jokerEnd)
+  if (!result.ok) return fail(result.reason)
+
+  const table = replaceSeries(swapped, { ...target, cards: result.cards, joker: result.joker })
+  const next = acted({ ...state, table }, seat, move.type, card.code)
+  return endIfOut(updatePlayer(next, seat, { hand: picked.rest }), seat)
+}
+
 export function applyMove(state: GameState, seat: number, move: Move, rng: Rng): MoveResult {
   const { phase, discardPile } = state
   const turn = actor(state)
@@ -141,7 +253,14 @@ export function applyMove(state: GameState, seat: number, move: Move, rng: Rng):
         phase: { kind: 'draw', buyable: true }
       })
     }
-    default:
-      return fail('wrongPhase')
+    case 'layDown':
+      if (phase.kind !== 'play') return fail('wrongPhase')
+      return layDown(state, seat, move.groups)
+    case 'addToSeries':
+      if (phase.kind !== 'play') return fail('wrongPhase')
+      return addToSeries(state, seat, move)
+    case 'swapJoker':
+      if (phase.kind !== 'play') return fail('wrongPhase')
+      return swapJoker(state, seat, move)
   }
 }
