@@ -63,7 +63,7 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
       this.resume()
     },
     nextSet() {
-      if (!this.game) return
+      if (this.game?.phase.kind !== 'setOver') return
       this.game = startNextSet(this.game, Math.random)
       this.error = null
       this.resetOrder()

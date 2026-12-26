@@ -192,4 +192,14 @@ describe('nextSet', () => {
     expect(store.customOrder).toEqual([])
     expect(store.sortMode).toBe('suit')
   })
+
+  test('ignores a repeated tap', () => {
+    const store = storeWith(drawState(0, { kind: 'setOver' }))
+    store.nextSet()
+    const dealt = copy(store.game)
+
+    store.nextSet()
+
+    expect(store.game).toEqual(dealt)
+  })
 })
