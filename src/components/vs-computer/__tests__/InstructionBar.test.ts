@@ -13,6 +13,13 @@ describe('InstructionBar', () => {
     expect(wrapper.find('.bar-buttons button').exists()).toBe(true)
   })
 
+  test('shows hearts and diamonds in red', () => {
+    const wrapper = mount(InstructionBar, { props: { text: 'Buy K♥ or 7♦, not 2♣?' }, slots })
+
+    expect(wrapper.find('.buy-bar b').text()).toBe('Buy K♥ or 7♦, not 2♣?')
+    expect(wrapper.findAll('.red').map((red) => red.text())).toEqual(['♥', '♦'])
+  })
+
   test('is empty without a text', () => {
     const wrapper = mount(InstructionBar, { props: { text: '' }, slots })
 
