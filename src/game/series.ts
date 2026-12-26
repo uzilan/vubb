@@ -19,7 +19,18 @@ export interface Series {
   joker: JokerSlot | null
 }
 
-export type Reason = 'invalidSeries' | 'tooManyJokers' | 'jokerEndNeeded'
+export type Reason =
+  | 'invalidSeries'
+  | 'tooManyJokers'
+  | 'jokerEndNeeded'
+  | 'notYourTurn'
+  | 'wrongPhase'
+  | 'cardNotInHand'
+  | 'alreadyPlayed'
+  | 'notPlayedYet'
+  | 'wrongCombination'
+  | 'jokerMismatch'
+  | 'noSuchSeries'
 
 export type SeriesResult =
   { ok: true; cards: Card[]; joker: JokerSlot | null } | { ok: false; reason: Reason }
