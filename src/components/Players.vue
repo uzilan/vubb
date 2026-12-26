@@ -14,7 +14,7 @@
         <span v-for="n in [3,4,5,6,7,8]" :key="n">{{ n }}</span>
       </div>
     </div>
-    <CButton color="primary" @click="playersStore.initPlayers()">{{ $t('message.start') }}</CButton>
+    <CButton color="primary" @click="emit('start')">{{ $t('message.start') }}</CButton>
   </div>
 </template>
 
@@ -25,6 +25,7 @@ import { usePlayersStore } from '@/stores/PlayersStore'
 import { computed, onMounted } from 'vue'
 
 const playersStore = usePlayersStore()
+const emit = defineEmits<{ start: [] }>()
 
 const numberOfPlayers = computed({
   get: () => String(playersStore.numberOfPlayers),

@@ -35,6 +35,15 @@ describe('Players', () => {
     expect(labels).toEqual(['3', '4', '5', '6', '7', '8'])
   })
 
+  test('Start asks the parent to start a game', async () => {
+    const wrapper = mountPlayers()
+
+    await wrapper.get('button').trigger('click')
+
+    expect(wrapper.emitted('start')).toHaveLength(1)
+    expect(usePlayersStore().players).toHaveLength(0)
+  })
+
   test('resets a stored count below 3 to 4', () => {
     usePlayersStore().numberOfPlayers = 2
     mountPlayers()

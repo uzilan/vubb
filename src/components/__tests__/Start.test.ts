@@ -15,6 +15,8 @@ vi.mock('firebase/compat/auth', () => ({}))
 vi.mock('firebase/compat/firestore', () => ({}))
 
 import Start from '@/components/Start.vue'
+import Players from '@/components/Players.vue'
+import { CFormCheck } from '@coreui/vue/dist/esm/components/form'
 import Boards from '@/components/boards/Boards.vue'
 import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { inter } from '@/i18n'
@@ -26,9 +28,20 @@ const mountStart = () =>
   shallowMount(Start, {
     global: {
       plugins: [inter],
-      stubs: { CButton: false, CFormSelect: false, CFormControlWrapper: false }
+      stubs: { CButton: false }
     }
   })
+
+const vsRadio = (wrapper: ReturnType<typeof mountStart>) =>
+  wrapper.findAllComponents(CFormCheck).find((radio) => radio.props('value') === 'vs-computer')
+
+/** Picks the vs computer radio and presses Start under the player slider. */
+async function startVs(wrapper: ReturnType<typeof mountStart>) {
+  vsRadio(wrapper)!.vm.$emit('change')
+  await wrapper.vm.$nextTick()
+  wrapper.findComponent(Players).vm.$emit('start')
+  await wrapper.vm.$nextTick()
+}
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -53,7 +66,7 @@ describe('Start vs computer', () => {
   test('starts a game under the signed in name and shows only the table', async () => {
     const wrapper = mountStart()
 
-    await wrapper.get('.play-vs').trigger('click')
+    await startVs(wrapper)
 
     expect(useVsComputerStore().game!.players[0].name).toBe('Alice')
     expect(wrapper.find('vs-computer-stub').exists()).toBe(true)
@@ -67,7 +80,7 @@ describe('Start vs computer', () => {
     useAuthStore().user = { ...useAuthStore().user!, displayName: null } as User
     const wrapper = mountStart()
 
-    await wrapper.get('.play-vs').trigger('click')
+    await startVs(wrapper)
 
     expect(useVsComputerStore().game!.players[0].name).toBe('Du')
   })
@@ -76,7 +89,7 @@ describe('Start vs computer', () => {
     useAuthStore().user = { ...useAuthStore().user!, displayName: '' } as User
     const wrapper = mountStart()
 
-    await wrapper.get('.play-vs').trigger('click')
+    await startVs(wrapper)
 
     expect(useVsComputerStore().game!.players[0].name).toBe('You')
   })
@@ -100,7 +113,7 @@ describe('Start vs computer', () => {
   test('goes back without quitting and resumes the same game', async () => {
     const vsStore = useVsComputerStore()
     const wrapper = mountStart()
-    await wrapper.get('.play-vs').trigger('click')
+    await startVs(wrapper)
     const game = vsStore.game
 
     wrapper.findComponent(VsComputer).vm.$emit('back')
@@ -116,22 +129,44 @@ describe('Start vs computer', () => {
     expect(vsStore.game).toBe(game)
   })
 
-  test('starts a game with the chosen number of computer players', async () => {
+  test('uses the player slider for the number of players, the human included', async () => {
+    usePlayersStore().numberOfPlayers = 6
     const wrapper = mountStart()
 
-    await wrapper.get('select.vs-computers').setValue('6')
-    await wrapper.get('.play-vs').trigger('click')
+    await startVs(wrapper)
 
-    expect(useVsComputerStore().game!.players).toHaveLength(7)
+    expect(useVsComputerStore().game!.players).toHaveLength(6)
+    expect(usePlayersStore().players).toHaveLength(0)
   })
 
-  test('hides the computer count while a game is saved', () => {
+  test('starts the score tracker when a board type is chosen', async () => {
+    const wrapper = mountStart()
+
+    wrapper.findComponent(Players).vm.$emit('start')
+    await wrapper.vm.$nextTick()
+
+    expect(usePlayersStore().players).toHaveLength(4)
+    expect(useVsComputerStore().game).toBeNull()
+  })
+
+  test('offers to resume a saved game on the welcome screen', () => {
     useVsComputerStore().start('Alice', 5)
 
     const wrapper = mountStart()
 
-    expect(wrapper.find('select.vs-computers').exists()).toBe(false)
     expect(wrapper.get('.play-vs').text()).toBe('Resume vs computer')
+  })
+
+  test('resumes a saved game instead of dealing a new one', async () => {
+    const vsStore = useVsComputerStore()
+    vsStore.start('Alice', 5)
+    const game = vsStore.game
+    const wrapper = mountStart()
+
+    await startVs(wrapper)
+
+    expect(vsStore.game).toBe(game)
+    expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
   })
 
   test('is not offered to other accounts', () => {
@@ -141,6 +176,7 @@ describe('Start vs computer', () => {
     const wrapper = mountStart()
 
     expect(wrapper.find('.play-vs').exists()).toBe(false)
+    expect(vsRadio(wrapper)).toBeUndefined()
     expect(wrapper.find('vs-computer-stub').exists()).toBe(false)
   })
 
