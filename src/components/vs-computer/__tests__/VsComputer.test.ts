@@ -197,16 +197,22 @@ describe('VsComputer', () => {
     expect(wrapper.find('.drawer').classes()).toContain('open')
   })
 
-  test('the toggle switches between portrait and landscape', async () => {
+  test('follows the window between portrait and landscape, with no toggle', async () => {
+    const resize = (width: number, height: number) => {
+      vi.stubGlobal('innerWidth', width)
+      vi.stubGlobal('innerHeight', height)
+      window.dispatchEvent(new Event('resize'))
+    }
+    resize(390, 844)
     const { wrapper } = mountWith(gameIn(draw))
-    const toggle = wrapper.find('.orient-toggle')
+    expect(wrapper.find('.orient-toggle').exists()).toBe(false)
     expect(wrapper.find('.vs').classes()).not.toContain('landscape')
 
-    await toggle.trigger('click')
+    resize(844, 390)
+    await wrapper.vm.$nextTick()
     expect(wrapper.find('.vs').classes()).toContain('landscape')
 
-    await toggle.trigger('click')
-    expect(wrapper.find('.vs').classes()).not.toContain('landscape')
+    vi.unstubAllGlobals()
   })
 })
 

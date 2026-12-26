@@ -255,12 +255,10 @@ const inProgress = computed(
   () => view.value?.phase.kind !== 'setOver' && view.value?.phase.kind !== 'gameOver'
 )
 
-// the layout follows the window until the toggle is used
-const forcedLandscape = ref<boolean | null>(null)
-const windowLandscape = ref(false)
+// the layout follows the window
+const isLandscape = ref(false)
 const measure = () =>
-  (windowLandscape.value = window.innerWidth > window.innerHeight && window.innerHeight <= 600)
-const isLandscape = computed(() => forcedLandscape.value ?? windowLandscape.value)
+  (isLandscape.value = window.innerWidth > window.innerHeight && window.innerHeight <= 600)
 
 onMounted(() => {
   measure()
@@ -272,14 +270,6 @@ onUnmounted(() => window.removeEventListener('resize', measure))
 
 <template>
   <div v-if="view" class="vs" :class="{ landscape: isLandscape }">
-    <button
-      type="button"
-      class="orient-toggle"
-      :title="$t(isLandscape ? 'message.vs.toPortrait' : 'message.vs.toLandscape')"
-      @click="forcedLandscape = !isLandscape"
-    >
-      {{ isLandscape ? '▯' : '▭' }}
-    </button>
     <div class="top-row">
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
       <div class="top-buttons">
@@ -406,27 +396,11 @@ onUnmounted(() => window.removeEventListener('resize', measure))
   background: #3298dc;
   user-select: none;
 }
-.orient-toggle {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  z-index: 5;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  font-size: 13px;
-  line-height: 1;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  background: white;
-  color: #555;
-}
 .top-row {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 6px;
-  padding-left: 20px;
 }
 .strip {
   flex: 1;
@@ -502,7 +476,6 @@ onUnmounted(() => window.removeEventListener('resize', measure))
 .landscape .top-row {
   grid-area: header;
   margin-bottom: 2px;
-  padding-left: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
 }

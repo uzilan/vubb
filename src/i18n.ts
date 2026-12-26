@@ -172,8 +172,6 @@ export const inter = createI18n({
           emptyTable: 'No series on the table yet',
           drawLabel: 'Draw',
           discardLabel: 'Discard',
-          toPortrait: 'Switch to portrait',
-          toLandscape: 'Switch to landscape',
           action: {
             takeDiscard: '{name} took {card} from the discard pile',
             drawPile: '{name} drew from the pile',
@@ -369,8 +367,6 @@ export const inter = createI18n({
           emptyTable: 'Inga serier på bordet än',
           drawLabel: 'Dra',
           discardLabel: 'Slänghög',
-          toPortrait: 'Byt till stående',
-          toLandscape: 'Byt till liggande',
           action: {
             takeDiscard: '{name} tog {card} från slänghögen',
             drawPile: '{name} drog från högen',
