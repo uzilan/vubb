@@ -174,6 +174,7 @@ describe('VsComputer', () => {
     const { wrapper } = mountWith(game)
 
     expect(wrapper.find('.status').text()).toBe('Bo discarded 10♦')
+    expect(wrapper.find('.status .red').text()).toBe('♦')
   })
 
   test('shows a rejection until the game moves on', async () => {

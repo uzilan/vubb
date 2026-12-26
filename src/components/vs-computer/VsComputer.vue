@@ -27,6 +27,7 @@ import { useVsComputerStore } from '@/stores/VsComputerStore'
 import { cardLabel, rankSuitLabel } from './cardLabel'
 import Hand from './Hand.vue'
 import InstructionBar from './InstructionBar.vue'
+import SuitText from './SuitText.vue'
 import Opponents from './Opponents.vue'
 import { orderHand } from './orderHand'
 import ScoreDrawer from './ScoreDrawer.vue'
@@ -299,7 +300,7 @@ onUnmounted(() => window.removeEventListener('resize', measure))
       @discard-pile="tapDiscardPile"
     />
     <div class="area-status">
-      <div class="status">{{ status }}</div>
+      <div class="status"><SuitText :text="status" /></div>
       <div v-if="store.error" class="error">{{ $t(`message.vs.reason.${store.error}`) }}</div>
     </div>
     <Hand
@@ -448,6 +449,8 @@ onUnmounted(() => window.removeEventListener('resize', measure))
   text-align: center;
   min-height: 20px;
   font-style: italic;
+  /* darker, to stay readable on the blue */
+  --suit-red: #a31515;
 }
 .error {
   text-align: center;
