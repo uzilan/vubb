@@ -2,6 +2,12 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CButton } from '@coreui/vue'
+import {
+  CModal,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle
+} from '@coreui/vue/dist/esm/components/modal'
 import Card from '@/components/instructions/Card.vue'
 import { isJoker, rankOf, suitOf, type Card as PlayingCard } from '@/game/cards'
 import { findMaxLayDowns } from '@/game/combos'
@@ -22,6 +28,7 @@ import InstructionBar from './InstructionBar.vue'
 import Opponents from './Opponents.vue'
 import { orderHand } from './orderHand'
 import ScoreDrawer from './ScoreDrawer.vue'
+import SetResults from './SetResults.vue'
 import SetStrip from './SetStrip.vue'
 import TableArea from './TableArea.vue'
 
@@ -241,6 +248,7 @@ const status = computed(() => {
 })
 
 const showScores = ref(false)
+const showQuit = ref(false)
 const inProgress = computed(
   () => view.value?.phase.kind !== 'setOver' && view.value?.phase.kind !== 'gameOver'
 )
@@ -272,9 +280,14 @@ onUnmounted(() => window.removeEventListener('resize', measure))
     </button>
     <div class="top-row">
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
-      <button type="button" class="scores-btn" @click="showScores = true">
-        {{ $t('message.vs.scores') }}
-      </button>
+      <div class="top-buttons">
+        <button type="button" class="scores-btn" @click="showScores = true">
+          {{ $t('message.vs.scores') }}
+        </button>
+        <button type="button" class="scores-btn quit-btn" @click="showQuit = true">
+          {{ $t('message.vs.quit') }}
+        </button>
+      </div>
     </div>
     <Opponents class="area-opponents" :players="view.players" :actor="turn" />
     <TableArea
@@ -365,6 +378,16 @@ onUnmounted(() => window.removeEventListener('resize', measure))
       :in-progress="inProgress"
       @close="showScores = false"
     />
+    <SetResults v-if="!inProgress" />
+    <CModal alignment="center" :visible="showQuit" @close="showQuit = false">
+      <CModalHeader>
+        <CModalTitle>{{ $t('message.vs.quitConfirm') }}</CModalTitle>
+      </CModalHeader>
+      <CModalFooter>
+        <CButton color="secondary" @click="showQuit = false">{{ $t('message.cancel') }}</CButton>
+        <CButton color="danger" @click="store.quit()">{{ $t('message.vs.quit') }}</CButton>
+      </CModalFooter>
+    </CModal>
   </div>
 </template>
 
@@ -411,6 +434,11 @@ onUnmounted(() => window.removeEventListener('resize', measure))
   border-radius: 4px;
   background: white;
   padding: 0 6px;
+}
+.top-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .area-actions :deep(.buy-bar) {
   flex-wrap: wrap;
@@ -470,6 +498,9 @@ onUnmounted(() => window.removeEventListener('resize', measure))
   padding-left: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+.landscape .top-buttons {
+  flex-direction: row;
 }
 .landscape .strip {
   flex: 1 1 100%;

@@ -1,5 +1,5 @@
 <template>
-  <CHeader class="top-bar">
+  <CHeader v-if="!vsActive" class="top-bar">
     <ResetWrapper />
     <CHeaderNav class="ms-auto">
       <Stats />
@@ -8,71 +8,77 @@
     </CHeaderNav>
   </CHeader>
 
-  <div class="content" :class="{ welcome: !playersStore.players.length }">
-  <img v-if="!playersStore.players.length" src="/ubb.png" class="welcome-logo" alt="UBB" />
-  <h1 v-if="!playersStore.players.length">{{ $t('message.welcome') }}</h1>
+  <div class="content" :class="{ welcome: showWelcome, 'vs-active': vsActive }">
+    <img v-if="showWelcome" src="/ubb.png" class="welcome-logo" alt="UBB" />
+    <h1 v-if="showWelcome">{{ $t('message.welcome') }}</h1>
 
-  <template v-if="authStore.user">
-    <div v-if="!playersStore.players.length" class="players-wrapper">
-      <div class="game-type-buttons">
-        <div class="radio-group">
-          <CFormCheck
-            type="radio"
-            name="boardType"
-            :value="'normal-board'"
-            :checked="activeTab === 'normal-board'"
-            @change="activeTab = 'normal-board'"
-            class="tab-radio"
-          />
-          <span class="radio-label">{{ $t('message.ubb') }}</span>
+    <VsComputer v-if="vsActive" />
+    <template v-else-if="authStore.user">
+      <div v-if="!playersStore.players.length" class="players-wrapper">
+        <div class="game-type-buttons">
+          <div class="radio-group">
+            <CFormCheck
+              type="radio"
+              name="boardType"
+              :value="'normal-board'"
+              :checked="activeTab === 'normal-board'"
+              @change="activeTab = 'normal-board'"
+              class="tab-radio"
+            />
+            <span class="radio-label">{{ $t('message.ubb') }}</span>
+          </div>
+          <div class="radio-group">
+            <CFormCheck
+              type="radio"
+              name="boardType"
+              :value="'long-board'"
+              :checked="activeTab === 'long-board'"
+              @change="activeTab = 'long-board'"
+              class="tab-radio"
+            />
+            <span class="radio-label">{{ $t('message.longUbb') }}</span>
+          </div>
+          <div class="radio-group">
+            <CFormCheck
+              type="radio"
+              name="boardType"
+              :value="'longer-board'"
+              :checked="activeTab === 'longer-board'"
+              @change="activeTab = 'longer-board'"
+              class="tab-radio"
+            />
+            <span class="radio-label">{{ $t('message.longerUbb') }}</span>
+          </div>
         </div>
-        <div class="radio-group">
-          <CFormCheck
-            type="radio"
-            name="boardType"
-            :value="'long-board'"
-            :checked="activeTab === 'long-board'"
-            @change="activeTab = 'long-board'"
-            class="tab-radio"
-          />
-          <span class="radio-label">{{ $t('message.longUbb') }}</span>
-        </div>
-        <div class="radio-group">
-          <CFormCheck
-            type="radio"
-            name="boardType"
-            :value="'longer-board'"
-            :checked="activeTab === 'longer-board'"
-            @change="activeTab = 'longer-board'"
-            class="tab-radio"
-          />
-          <span class="radio-label">{{ $t('message.longerUbb') }}</span>
-        </div>
+        <CButton
+          color="success"
+          class="play-vs"
+          @click="vsStore.start(authStore.user.displayName ?? 'You')"
+        >
+          {{ $t('message.vs.play') }}
+        </CButton>
+        <Players />
       </div>
-      <Players />
-    </div>
-    <WelcomeStats v-if="!playersStore.players.length" class="welcome-stats-bottom" />
-    <div
-      v-if="playersStore.players.length > 0 && !playersStore.namesConfirmed"
-      class="players-wrapper"
-    >
-      <PlayerNames />
-    </div>
-    <div
-      v-if="playersStore.players.length > 0 && playersStore.namesConfirmed"
-      class="game"
-      key="players.length"
-    >
-      <Boards :activeTab="activeTab" @saveGame="saveGame" />
-    </div>
-  </template>
+      <WelcomeStats v-if="!playersStore.players.length" class="welcome-stats-bottom" />
+      <div
+        v-if="playersStore.players.length > 0 && !playersStore.namesConfirmed"
+        class="players-wrapper"
+      >
+        <PlayerNames />
+      </div>
+      <div
+        v-if="playersStore.players.length > 0 && playersStore.namesConfirmed"
+        class="game"
+        key="players.length"
+      >
+        <Boards :activeTab="activeTab" @saveGame="saveGame" />
+      </div>
+    </template>
 
-  <GameSaved />
+    <GameSaved v-if="!vsActive" />
   </div>
 
-  <div v-if="!playersStore.players.length" class="build-info">
-    build {{ buildNumber }} · {{ buildDate }}
-  </div>
+  <div v-if="showWelcome" class="build-info">build {{ buildNumber }} · {{ buildDate }}</div>
 </template>
 
 <script setup lang="ts">
@@ -92,7 +98,10 @@ import WelcomeStats from '@/components/WelcomeStats.vue'
 import PlayerNames from '@/components/PlayerNames.vue'
 import Boards from '@/components/boards/Boards.vue'
 import GameSaved from '@/components/GameSaved.vue'
-import { onMounted, ref } from 'vue'
+import VsComputer from '@/components/vs-computer/VsComputer.vue'
+import { useVsComputerStore } from '@/stores/VsComputerStore'
+import { CButton } from '@coreui/vue/dist/esm/components/button'
+import { computed, onMounted, ref } from 'vue'
 import type { User } from '@firebase/auth'
 import { CFormCheck } from '@coreui/vue/dist/esm/components/form'
 import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
@@ -106,6 +115,10 @@ defineOptions({
 const authStore = useAuthStore()
 const playersStore = usePlayersStore()
 const gamesStore = useGamesStore()
+const vsStore = useVsComputerStore()
+/** A vs-computer game takes over the whole screen. */
+const vsActive = computed(() => !!authStore.user && !!vsStore.game)
+const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)
 const activeTab = ref('normal-board')
 const buildNumber = __BUILD_NUMBER__
 const buildDate = __BUILD_DATE__
@@ -156,6 +169,20 @@ onMounted(() => {
   flex-direction: column;
 }
 
+/* the table fills the viewport on its own, so nothing may add to its height */
+:global(#app:has(.content.vs-active)) {
+  padding-bottom: 0;
+}
+
+.content.vs-active {
+  padding: 0;
+}
+
+.play-vs {
+  display: block;
+  margin: 0 auto 16px;
+}
+
 .welcome-stats-bottom {
   margin-top: auto;
 }
@@ -189,7 +216,6 @@ onMounted(() => {
   width: 14px !important;
   height: 14px !important;
 }
-
 
 .players-wrapper {
   width: 100%;

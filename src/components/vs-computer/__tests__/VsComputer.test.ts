@@ -190,3 +190,42 @@ describe('VsComputer', () => {
     expect(wrapper.find('.vs').classes()).not.toContain('landscape')
   })
 })
+
+describe('VsComputer results and quitting', () => {
+  const mountGame = (phase: Phase) => {
+    const store = useVsComputerStore()
+    store.game = gameIn(phase)
+    const wrapper = mount(VsComputer, {
+      global: { plugins: [inter], stubs: { teleport: true, transition: false } }
+    })
+    return { store, wrapper }
+  }
+  const modalButton = (wrapper: ReturnType<typeof mountGame>['wrapper'], text: string) =>
+    wrapper.findAll('.modal button').find((found) => found.text() === text)!
+
+  test.each([
+    [draw, false],
+    [{ kind: 'setOver' } as Phase, true],
+    [{ kind: 'gameOver' } as Phase, true]
+  ])('shows the results only when a set is over (%o)', (phase, shown) => {
+    const { wrapper } = mountGame(phase)
+
+    expect(wrapper.find('.set-results').exists()).toBe(shown)
+  })
+
+  test('quits only after confirmation', async () => {
+    const { store, wrapper } = mountGame(draw)
+
+    await wrapper.get('.quit-btn').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Quit this game?')
+    await modalButton(wrapper, 'Cancel').trigger('click')
+    expect(store.game).not.toBeNull()
+
+    await wrapper.get('.quit-btn').trigger('click')
+    await flushPromises()
+    await modalButton(wrapper, 'Quit game').trigger('click')
+
+    expect(store.game).toBeNull()
+  })
+})
