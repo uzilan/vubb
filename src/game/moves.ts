@@ -66,16 +66,24 @@ function endSet(state: GameState): GameState {
   }
 }
 
-/** Gives `seat` the top of the draw pile, reshuffling if needed; null when no card is left. */
+/** A set in which no hand can shrink any more would otherwise never end. */
+const MAX_RESHUFFLES = 2
+
+/**
+ * Gives `seat` the top of the draw pile, reshuffling if needed; null when no card is left or the
+ * reshuffles are used up.
+ */
 function drawOne(state: GameState, seat: number, rng: Rng): GameState | null {
-  let { drawPile, discardPile } = state
+  let { drawPile, discardPile, reshuffles } = state
   if (!drawPile.length) {
+    if (reshuffles === MAX_RESHUFFLES) return null
+    reshuffles++
     drawPile = shuffle(discardPile.slice(0, -1), rng)
     discardPile = discardPile.slice(-1)
   }
   const card = drawPile.at(-1)
   if (!card) return null
-  return give({ ...state, drawPile: drawPile.slice(0, -1), discardPile }, seat, card)
+  return give({ ...state, drawPile: drawPile.slice(0, -1), discardPile, reshuffles }, seat, card)
 }
 
 /** The current player's draw from the pile. */

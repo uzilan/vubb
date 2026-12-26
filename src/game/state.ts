@@ -54,6 +54,8 @@ export interface GameState {
   current: number
   /** The last element is the next card drawn. */
   drawPile: Card[]
+  /** How often the discards have been made into a new draw pile this set. */
+  reshuffles: number
   /** The last element is the top card. */
   discardPile: Card[]
   table: Series[]
@@ -89,6 +91,7 @@ export function dealSet(state: GameState, rng: Rng): GameState {
     players,
     current: (state.dealer + 1) % players.length,
     drawPile: deck,
+    reshuffles: 0,
     discardPile,
     table: [],
     phase: { kind: 'draw', buyable: false },
@@ -112,6 +115,7 @@ export function newGame(names: string[], rng: Rng): GameState {
       dealer,
       current: 0,
       drawPile: [],
+      reshuffles: 0,
       discardPile: [],
       table: [],
       nextSeriesId: 0,

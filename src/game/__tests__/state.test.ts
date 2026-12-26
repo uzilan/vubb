@@ -63,7 +63,7 @@ describe('newGame', () => {
 
 describe('startNextSet', () => {
   it('moves to the next set and dealer, and resets the table', () => {
-    const before = finished()
+    const before = { ...finished(), reshuffles: 2 }
     const state = startNextSet(before, mulberry32(2))
     expect(state.setIndex).toBe(1)
     expect(state.dealer).toBe((before.dealer + 1) % 4)
@@ -72,6 +72,7 @@ describe('startNextSet', () => {
     expect(state.players.map((player) => player.hasPlayed)).toEqual([false, false, false, false])
     expect(state.players.map((player) => player.scores)).toEqual([[5], [5], [5], [5]])
     expect(state.table).toEqual([])
+    expect(state.reshuffles).toBe(0)
     expect(state.lastAction).toBeNull()
     expect(state.phase).toEqual({ kind: 'draw', buyable: false })
     expect(countCards(state)).toBe(108)

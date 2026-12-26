@@ -14,7 +14,8 @@ const idsOf = (state: GameState) =>
   ].map((card) => card.id)
 
 describe('a game between computer players', () => {
-  const seeds = Array.from({ length: 20 }, (_, i) => i + 1)
+  // 5113 and 9336 reach a table that no card fits, so only the reshuffle limit ends the set.
+  const seeds = [...Array.from({ length: 20 }, (_, i) => i + 1), 5113, 9336]
 
   it.each(seeds)('finishes with seed %i', (seed) => {
     const rng = mulberry32(seed)

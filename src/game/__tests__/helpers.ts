@@ -18,6 +18,7 @@ interface StateOptions {
   current: number
   phase: Phase
   setIndex?: number
+  reshuffles?: number
   /** Give table cards ids from 1000 up, so they can't clash with the generated ones. */
   table?: Series[]
 }
@@ -25,6 +26,7 @@ interface StateOptions {
 /** A fixed state built from card codes. Piles are listed bottom to top, as in GameState. */
 export function stateWith(options: StateOptions): GameState {
   const { hands, drawPile, discardPile, current, phase, setIndex = 0, table = [] } = options
+  const { reshuffles = 0 } = options
   let id = 0
   const cards = (codes: string[]): Card[] => codes.map((code) => ({ id: id++, code }))
   return {
@@ -39,6 +41,7 @@ export function stateWith(options: StateOptions): GameState {
     dealer: 0,
     current,
     drawPile: cards(drawPile),
+    reshuffles,
     discardPile: cards(discardPile),
     table,
     nextSeriesId: table.length,

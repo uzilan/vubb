@@ -212,6 +212,25 @@ describe('empty draw pile', () => {
     expect(countCards(next)).toBe(countCards(before))
   })
 
+  const longSet = (reshuffles: number) =>
+    state({ drawPile: [], discardPile: ['d9', 'd0', 'h9'], phase: start, reshuffles })
+
+  it('counts a second reshuffle', () => {
+    const next = play(longSet(1), 2, { type: 'drawPile' })
+    expect(next.phase).toEqual({ kind: 'play' })
+    expect(next.reshuffles).toBe(2)
+  })
+
+  it('ends the set instead of reshuffling a third time', () => {
+    const before = longSet(2)
+    const next = play(before, 2, { type: 'drawPile' })
+    expect(next.phase).toEqual({ kind: 'setOver' })
+    expect(next.players.map((player) => player.scores)).toEqual(
+      before.players.map((player) => [handPoints(player.hand, [])])
+    )
+    expect(codes(next.discardPile)).toEqual(['d9', 'd0', 'h9'])
+  })
+
   it('ends the set when there is nothing to reshuffle', () => {
     const next = play(state({ drawPile: [], discardPile: ['h9'], phase: start }), 2, {
       type: 'drawPile'
