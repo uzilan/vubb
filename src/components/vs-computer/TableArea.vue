@@ -19,6 +19,7 @@ const props = defineProps<{
   drawCount: number
   discardOffered: boolean
   discardActive: boolean
+  drawActive: boolean
 }>()
 
 const emit = defineEmits<{
@@ -84,7 +85,7 @@ watch(
       </div>
     </div>
     <div class="piles">
-      <div class="pile draw-pile" @click="emit('drawPile')">
+      <div class="pile draw-pile" :class="{ active: drawActive }" @click="emit('drawPile')">
         <img src="/SVG-cards/pile.svg" class="pile-img" :alt="$t('message.vs.drawLabel')" />
         <div class="pile-label">{{ $t('message.vs.drawLabel') }} ({{ drawCount }})</div>
       </div>

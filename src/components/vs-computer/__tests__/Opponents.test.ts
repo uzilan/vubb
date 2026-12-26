@@ -19,4 +19,18 @@ describe('Opponents', () => {
     expect(seats.map((seat) => seat.classes('is-current'))).toEqual([false, true, false])
     expect(wrapper.text()).not.toContain('✓')
   })
+
+  test('counts one card in the singular', () => {
+    const counts = [7, 1, 2, 0].map((handCount) => ({ name: 'x', handCount }))
+    const wrapper = mount(Opponents, {
+      props: { players: counts, actor: null },
+      global: { plugins: [inter] }
+    })
+
+    expect(wrapper.findAll('.opp-count').map((count) => count.text())).toEqual([
+      '1 card',
+      '2 cards',
+      '0 cards'
+    ])
+  })
 })

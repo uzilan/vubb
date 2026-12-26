@@ -32,6 +32,10 @@ import SetResults from './SetResults.vue'
 import SetStrip from './SetStrip.vue'
 import TableArea from './TableArea.vue'
 
+const emit = defineEmits<{
+  back: []
+}>()
+
 const store = useVsComputerStore()
 const { t } = useI18n()
 
@@ -281,6 +285,9 @@ onUnmounted(() => window.removeEventListener('resize', measure))
     <div class="top-row">
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
       <div class="top-buttons">
+        <button type="button" class="scores-btn back-btn" @click="emit('back')">
+          {{ $t('message.back') }}
+        </button>
         <button type="button" class="scores-btn" @click="showScores = true">
           {{ $t('message.vs.scores') }}
         </button>
@@ -301,6 +308,7 @@ onUnmounted(() => window.removeEventListener('resize', measure))
       :draw-count="view.drawPileCount"
       :discard-offered="myPhase === 'buying'"
       :discard-active="canDiscard"
+      :draw-active="myPhase === 'draw'"
       @series="tapSeries"
       @draw-pile="tapDrawPile"
       @discard-pile="tapDiscardPile"
@@ -322,10 +330,10 @@ onUnmounted(() => window.removeEventListener('resize', measure))
     />
     <InstructionBar class="area-actions" :text="instruction">
       <template v-if="myPhase === 'buying'">
-        <CButton color="secondary" size="sm" @click="store.play({ type: 'pass' })">
+        <CButton color="secondary" size="sm" @click="send({ type: 'pass' })">
           {{ $t('message.vs.pass') }}
         </CButton>
-        <CButton color="primary" size="sm" @click="store.play({ type: 'buy' })">
+        <CButton color="primary" size="sm" @click="send({ type: 'buy' })">
           {{ $t('message.vs.buy') }}
         </CButton>
       </template>
@@ -378,7 +386,7 @@ onUnmounted(() => window.removeEventListener('resize', measure))
       :in-progress="inProgress"
       @close="showScores = false"
     />
-    <SetResults v-if="!inProgress" />
+    <SetResults v-if="!inProgress" @back="emit('back')" @quit="showQuit = true" />
     <CModal alignment="center" :visible="showQuit" @close="showQuit = false">
       <CModalHeader>
         <CModalTitle>{{ $t('message.vs.quitConfirm') }}</CModalTitle>

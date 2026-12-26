@@ -4,6 +4,11 @@ import { CButton } from '@coreui/vue/dist/esm/components/button'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
 import ScoreTable from './ScoreTable.vue'
 
+const emit = defineEmits<{
+  back: []
+  quit: []
+}>()
+
 const store = useVsComputerStore()
 // null once quit, until the parent removes this
 const game = computed(() => store.game)
@@ -43,9 +48,17 @@ const winners = computed(() => {
             {{ $t('message.vs.playAgain') }}
           </CButton>
         </template>
-        <CButton v-else color="primary" size="sm" @click="store.nextSet()">
-          {{ $t('message.vs.nextSet') }}
-        </CButton>
+        <template v-else>
+          <CButton color="secondary" size="sm" @click="emit('back')">
+            {{ $t('message.back') }}
+          </CButton>
+          <CButton color="danger" size="sm" @click="emit('quit')">
+            {{ $t('message.vs.quit') }}
+          </CButton>
+          <CButton color="primary" size="sm" @click="store.nextSet()">
+            {{ $t('message.vs.nextSet') }}
+          </CButton>
+        </template>
       </div>
     </div>
   </div>

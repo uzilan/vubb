@@ -82,6 +82,34 @@ describe('VsComputer', () => {
     expect(playSpy).toHaveBeenCalledWith({ type: 'pass' })
   })
 
+  test.each(['Buy', 'Pass'])('%s clears the selection', async (label) => {
+    const { wrapper } = mountWith(gameIn(buying(0), 1))
+    await selectCard(wrapper)
+
+    await button(wrapper, label)!.trigger('click')
+
+    expect(wrapper.find('.hand-card.selected').exists()).toBe(false)
+  })
+
+  test.each([
+    ['on your draw turn', draw, 0, true],
+    ['on a computer draw turn', draw, 1, false],
+    ['while you play', play, 0, false]
+  ])('highlights the draw pile %s', (_, phase, current, active) => {
+    const { wrapper } = mountWith(gameIn(phase, current))
+
+    expect(wrapper.find('.draw-pile').classes().includes('active')).toBe(active)
+  })
+
+  test('goes back without quitting', async () => {
+    const { store, wrapper } = mountWith(gameIn(draw))
+
+    await button(wrapper, 'Back')!.trigger('click')
+
+    expect(wrapper.emitted('back')).toHaveLength(1)
+    expect(store.game).not.toBeNull()
+  })
+
   test('shows no instructions while a computer decides', () => {
     const { wrapper } = mountWith(gameIn(buying(2), 1))
 
@@ -211,6 +239,22 @@ describe('VsComputer results and quitting', () => {
     const { wrapper } = mountGame(phase)
 
     expect(wrapper.find('.set-results').exists()).toBe(shown)
+  })
+
+  test('can go back or quit from the results of a set', async () => {
+    const { store, wrapper } = mountGame({ kind: 'setOver' })
+    const overlayButton = (text: string) =>
+      wrapper.findAll('.set-results button').find((found) => found.text() === text)!
+
+    await overlayButton('Back').trigger('click')
+    expect(wrapper.emitted('back')).toHaveLength(1)
+
+    await overlayButton('Quit game').trigger('click')
+    await flushPromises()
+    expect(store.game).not.toBeNull()
+    await modalButton(wrapper, 'Quit game').trigger('click')
+
+    expect(store.game).toBeNull()
   })
 
   test('quits only after confirmation', async () => {

@@ -60,6 +60,17 @@ describe('SetResults', () => {
     expect(nextSet).toHaveBeenCalledOnce()
   })
 
+  test('can go back or ask to quit between sets', async () => {
+    const { wrapper, quit } = mountIn('setOver', [0, 35, 60, 5])
+
+    await button(wrapper, 'Back')!.trigger('click')
+    await button(wrapper, 'Quit game')!.trigger('click')
+
+    expect(wrapper.emitted('back')).toHaveLength(1)
+    expect(wrapper.emitted('quit')).toHaveLength(1)
+    expect(quit).not.toHaveBeenCalled()
+  })
+
   test('names everyone sharing the lowest total as winners', () => {
     const { wrapper } = mountIn('gameOver', [40, 120, 40, 200])
 

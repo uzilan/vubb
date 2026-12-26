@@ -30,6 +30,7 @@ const mountTable = (props = {}) =>
       drawCount: 50,
       discardOffered: false,
       discardActive: false,
+      drawActive: false,
       ...props
     },
     global: { plugins: [inter] }

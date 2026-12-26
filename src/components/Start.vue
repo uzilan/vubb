@@ -12,8 +12,16 @@
     <img v-if="showWelcome" src="/ubb.png" class="welcome-logo" alt="UBB" />
     <h1 v-if="showWelcome">{{ $t('message.welcome') }}</h1>
 
-    <VsComputer v-if="vsActive" />
+    <VsComputer v-if="vsActive" @back="vsOpen = false" />
     <template v-else-if="authStore.user">
+      <CButton
+        v-if="vsStore.game && playersStore.players.length"
+        color="success"
+        class="play-vs"
+        @click="openVs"
+      >
+        {{ $t('message.vs.resume') }}
+      </CButton>
       <div v-if="!playersStore.players.length" class="players-wrapper">
         <div class="game-type-buttons">
           <div class="radio-group">
@@ -50,12 +58,8 @@
             <span class="radio-label">{{ $t('message.longerUbb') }}</span>
           </div>
         </div>
-        <CButton
-          color="success"
-          class="play-vs"
-          @click="vsStore.start(authStore.user.displayName ?? $t('message.vs.you'))"
-        >
-          {{ $t('message.vs.play') }}
+        <CButton color="success" class="play-vs" @click="openVs">
+          {{ $t(vsStore.game ? 'message.vs.resume' : 'message.vs.play') }}
         </CButton>
         <Players />
       </div>
@@ -102,6 +106,7 @@ import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
 import { CButton } from '@coreui/vue/dist/esm/components/button'
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { User } from '@firebase/auth'
 import { CFormCheck } from '@coreui/vue/dist/esm/components/form'
 import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
@@ -116,8 +121,11 @@ const authStore = useAuthStore()
 const playersStore = usePlayersStore()
 const gamesStore = useGamesStore()
 const vsStore = useVsComputerStore()
-/** A vs-computer game takes over the whole screen. */
-const vsActive = computed(() => !!authStore.user && !!vsStore.game)
+const { t } = useI18n()
+/** Not persisted: a saved game waits behind its resume button. */
+const vsOpen = ref(false)
+/** The vs-computer table takes over the whole screen. */
+const vsActive = computed(() => vsOpen.value && !!authStore.user && !!vsStore.game)
 const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)
 const activeTab = ref('normal-board')
 const buildNumber = __BUILD_NUMBER__
@@ -126,6 +134,12 @@ const buildDate = __BUILD_DATE__
 const saveGame = () => {
   gamesStore.saveGame(playersStore.game(firebase?.auth()?.currentUser?.displayName ?? 'N/A'))
   playersStore.reset()
+}
+
+/** Shows the table, dealing a game first if there is none. */
+const openVs = () => {
+  if (!vsStore.game) vsStore.start(authStore.user!.displayName || t('message.vs.you'))
+  vsOpen.value = true
 }
 
 firebase.initializeApp(firebaseConfig)

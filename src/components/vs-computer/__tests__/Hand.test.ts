@@ -113,6 +113,21 @@ describe('Hand', () => {
     expect(wrapper.emitted('reorder')).toEqual([[[11, 12, 10, 13, 14, 15]]])
   })
 
+  test.each([
+    ['above', -20, 0, 65, [11, 10, 12]],
+    ['below', 100, 2, 25, [10, 12, 11]]
+  ])('a drag %s the rows goes by its x position', async (_, clientY, index, x, order) => {
+    const wrapper = mountHand()
+    layOut(wrapper)
+    const target = card(wrapper, index)
+
+    await target.trigger('pointerdown', { clientX: index * 40 + 20, clientY: 30 })
+    await target.trigger('pointermove', { clientX: x, clientY })
+    await target.trigger('pointerup', { clientX: x, clientY })
+
+    expect(wrapper.emitted('reorder')).toEqual([[order]])
+  })
+
   test('dragging keeps hidden cards in place', async () => {
     const wrapper = mountHand({ hidden: [11] })
 

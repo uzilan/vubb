@@ -17,7 +17,9 @@ defineProps<{
       <img src="/SVG-cards/pile.svg" class="mini-pile" alt="" />
       <div>
         <div class="opp-name">{{ player.name }}</div>
-        <div class="opp-count">{{ $t('message.vs.cardCount', { n: player.handCount }) }}</div>
+        <div class="opp-count">
+          {{ $t('message.vs.cardCount', { n: player.handCount }, player.handCount) }}
+        </div>
       </div>
     </div>
   </div>

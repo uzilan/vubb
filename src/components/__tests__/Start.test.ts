@@ -15,8 +15,11 @@ vi.mock('firebase/compat/auth', () => ({}))
 vi.mock('firebase/compat/firestore', () => ({}))
 
 import Start from '@/components/Start.vue'
+import Boards from '@/components/boards/Boards.vue'
+import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { inter } from '@/i18n'
 import { useAuthStore } from '@/stores/AuthStore'
+import { usePlayersStore } from '@/stores/PlayersStore'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
 
 const mountStart = () =>
@@ -60,6 +63,50 @@ describe('Start vs computer', () => {
     await wrapper.get('.play-vs').trigger('click')
 
     expect(useVsComputerStore().game!.players[0].name).toBe('Du')
+  })
+
+  test('falls back to a translated name with an empty display name', async () => {
+    useAuthStore().user = { uid: 'u1', displayName: '' } as User
+    const wrapper = mountStart()
+
+    await wrapper.get('.play-vs').trigger('click')
+
+    expect(useVsComputerStore().game!.players[0].name).toBe('You')
+  })
+
+  test('offers to resume a saved game while a tracker game is in progress', () => {
+    const playersStore = usePlayersStore()
+    playersStore.initPlayers()
+    playersStore.confirmNames()
+    useVsComputerStore().start('Alice')
+    const before = JSON.stringify(playersStore.$state)
+
+    const wrapper = mountStart()
+
+    expect(wrapper.findComponent(Boards).exists()).toBe(true)
+    expect(wrapper.find('c-header-stub').exists()).toBe(true)
+    expect(wrapper.findComponent(VsComputer).exists()).toBe(false)
+    expect(wrapper.get('.play-vs').text()).toBe('Resume vs computer')
+    expect(JSON.stringify(playersStore.$state)).toBe(before)
+  })
+
+  test('goes back without quitting and resumes the same game', async () => {
+    const vsStore = useVsComputerStore()
+    const wrapper = mountStart()
+    await wrapper.get('.play-vs').trigger('click')
+    const game = vsStore.game
+
+    wrapper.findComponent(VsComputer).vm.$emit('back')
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.findComponent(VsComputer).exists()).toBe(false)
+    expect(wrapper.find('c-header-stub').exists()).toBe(true)
+    expect(vsStore.game).toBe(game)
+
+    await wrapper.get('.play-vs').trigger('click')
+
+    expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
+    expect(vsStore.game).toBe(game)
   })
 
   test('keeps a saved game hidden until signed in', () => {

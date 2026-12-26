@@ -59,14 +59,18 @@ function onMove(event: PointerEvent) {
   const distance = Math.hypot(event.clientX - current.x, event.clientY - current.y)
   if (!current.order && distance < DRAG_THRESHOLD) return
 
-  // count the other cards that come before the pointer in reading order
-  const others = [...handEl.value!.querySelectorAll<HTMLElement>('.hand-card')].filter(
-    (el) => Number(el.dataset.id) !== current.id
+  const all = [...handEl.value!.querySelectorAll<HTMLElement>('.hand-card')]
+  // a pointer above or below the hand counts as in the first or last row
+  const y = Math.min(
+    Math.max(event.clientY, all[0].getBoundingClientRect().top),
+    all[all.length - 1].getBoundingClientRect().bottom
   )
+  // count the other cards that come before the pointer in reading order
+  const others = all.filter((el) => Number(el.dataset.id) !== current.id)
   const index = others.filter((el) => {
     const rect = el.getBoundingClientRect()
-    if (rect.bottom < event.clientY) return true
-    return rect.top <= event.clientY && rect.left + rect.width / 2 < event.clientX
+    if (rect.bottom < y) return true
+    return rect.top <= y && rect.left + rect.width / 2 < event.clientX
   }).length
 
   const order = (current.order ?? props.cards.map((card) => card.id)).filter(
@@ -171,7 +175,10 @@ function onUp() {
 }
 .hand-card.dragging {
   opacity: 0.6;
-  transform: scale(1.08);
   z-index: 2;
+}
+/* like the lift, so the measured boxes stay the same size */
+.hand-card.dragging :deep(img) {
+  transform: scale(1.08);
 }
 </style>
