@@ -2,9 +2,21 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CButton } from '@coreui/vue'
-import { actor, viewFor } from '@/game/state'
+import Card from '@/components/instructions/Card.vue'
+import { isJoker, rankOf, suitOf, type Card as PlayingCard } from '@/game/cards'
+import { findMaxLayDowns } from '@/game/combos'
+import type { LayDownGroup, Move } from '@/game/moves'
+import {
+  checkStraight,
+  checkTrio,
+  extendSeries,
+  straightJokerEnds,
+  type JokerEnd,
+  type Series
+} from '@/game/series'
+import { actor, SETS, viewFor } from '@/game/state'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
-import { cardLabel } from './cardLabel'
+import { cardLabel, rankSuitLabel } from './cardLabel'
 import Hand from './Hand.vue'
 import InstructionBar from './InstructionBar.vue'
 import Opponents from './Opponents.vue'
@@ -26,18 +38,44 @@ const hand = computed(() =>
 const hasPlayed = computed(() => view.value?.players[0].hasPlayed ?? false)
 
 const selected = ref<number | null>(null)
+const selectedCard = computed(() => hand.value.find(({ id }) => id === selected.value))
+
+/** The ways to lay down being previewed. */
+const options = ref<LayDownGroup[][] | null>(null)
+const previewIndex = ref(0)
+const cantLayDown = ref(false)
+/** A joker swap, not sent until the joker has a new series; `table` is as it looks meanwhile. */
+const swap = ref<{
+  seriesId: number
+  cardId: number
+  joker: PlayingCard
+  table: Series[]
+} | null>(null)
+/** Id of the straight a joker end is being asked for. */
+const choosing = ref<number | null>(null)
+
 const canDiscard = computed(
-  () => myPhase.value === 'play' && hand.value.some(({ id }) => id === selected.value)
+  () => myPhase.value === 'play' && !options.value && !swap.value && !!selectedCard.value
 )
+
+function resetInput() {
+  options.value = null
+  cantLayDown.value = false
+  swap.value = null
+  choosing.value = null
+}
 // card ids are reused by the next deal
 watch(
   () => store.game?.setIndex,
   () => (selected.value = null)
 )
-// a rejection is about the game as it was
+// a rejection, and anything half done, is about the game as it was
 watch(
   () => store.game,
-  () => (store.error = null)
+  () => {
+    store.error = null
+    resetInput()
+  }
 )
 
 function reorder(ids: number[]) {
@@ -45,22 +83,131 @@ function reorder(ids: number[]) {
   store.setSort('custom')
 }
 
+function select(id: number | null) {
+  selected.value = id
+  cantLayDown.value = false
+  if (!swap.value) choosing.value = null
+}
+
+function send(move: Move) {
+  resetInput()
+  selected.value = null
+  store.play(move)
+}
+
 function tapDrawPile() {
-  if (myPhase.value === 'draw') store.play({ type: 'drawPile' })
+  if (myPhase.value === 'draw') send({ type: 'drawPile' })
 }
 
 function tapDiscardPile() {
-  if (myPhase.value === 'draw') {
-    store.play({ type: 'takeDiscard' })
-  } else if (canDiscard.value) {
-    store.play({ type: 'discard', cardId: selected.value! })
-    selected.value = null
-  }
+  if (myPhase.value === 'draw') send({ type: 'takeDiscard' })
+  else if (canDiscard.value) send({ type: 'discard', cardId: selected.value! })
 }
 
 function startLayDown() {
-  // Task 12: preview the possible lay-downs
+  if (myPhase.value !== 'play') return
+  const found = findMaxLayDowns(view.value!.hand, SETS[store.game!.setIndex])
+  selected.value = null
+  cantLayDown.value = !found.length
+  options.value = found.length ? found : null
+  previewIndex.value = 0
 }
+
+function stepPreview(delta: number) {
+  const { length } = options.value!
+  previewIndex.value = (previewIndex.value + delta + length) % length
+}
+
+function cancelLayDown() {
+  options.value = null
+  selected.value = null
+}
+
+const preview = computed(() => {
+  const groups = options.value?.[previewIndex.value]
+  if (!groups) return null
+  return groups.map(({ kind, cardIds, jokerEnd }) => {
+    const cards = cardIds.map((id) => view.value!.hand.find((card) => card.id === id)!)
+    const result = kind === 'trio' ? checkTrio(cards) : checkStraight(cards, jokerEnd)
+    // the options are legal
+    const { cards: ordered, joker } = result as Extract<typeof result, { ok: true }>
+    return { kind, cards: ordered, jokerLabel: joker && rankSuitLabel(joker.rank, joker.suit) }
+  })
+})
+
+const table = computed(() => swap.value?.table ?? view.value?.table ?? [])
+/** The card looking for a series. */
+const placing = computed(() => swap.value?.joker ?? selectedCard.value)
+
+/** Whether `card` can be added, at one end or another. */
+function accepts(series: Series, card: PlayingCard) {
+  const result = extendSeries(series, [card])
+  return result.ok || result.reason === 'jokerEndNeeded'
+}
+
+/** The swap of `card` for the joker in `source`, if there is one to make. */
+function swapFor(source: Series, card: PlayingCard) {
+  const slot = source.joker
+  if (source.kind !== 'straight' || !slot) return null
+  if (rankOf(card.code) !== slot.rank || suitOf(card.code) !== slot.suit) return null
+  const joker = source.cards.find(({ id }) => id === slot.cardId)!
+  const cards = source.cards.map((other) => (other === joker ? card : other))
+  const swapped = view.value!.table.map((series) =>
+    series === source ? { ...source, cards, joker: null } : series
+  )
+  // there is no way back, so the joker must have somewhere to go
+  if (!swapped.some((series) => accepts(series, joker))) return null
+  return { seriesId: source.id, cardId: card.id, joker, table: swapped }
+}
+
+const targets = computed(() => {
+  const card = placing.value
+  if (myPhase.value !== 'play' || !hasPlayed.value || !card) return []
+  return table.value
+    .filter((series) => accepts(series, card) || (!swap.value && swapFor(series, card)))
+    .map(({ id }) => id)
+})
+
+/** Puts the card being placed in a series. */
+function place(seriesId: number, jokerEnd?: JokerEnd) {
+  if (swap.value) {
+    const { seriesId: from, cardId } = swap.value
+    send({ type: 'swapJoker', seriesId: from, cardId, jokerTo: { seriesId, jokerEnd } })
+  } else {
+    send({ type: 'addToSeries', seriesId, cardIds: [selected.value!], jokerEnd })
+  }
+}
+
+function tapSeries(id: number) {
+  if (!targets.value.includes(id)) return
+  const series = table.value.find((found) => found.id === id)!
+  const card = placing.value!
+  const swapping = swap.value ? null : swapFor(series, card)
+  if (swapping) {
+    swap.value = swapping
+    selected.value = null
+  } else if (
+    series.kind === 'straight' &&
+    isJoker(card.code) &&
+    straightJokerEnds([...series.cards, card]).length === 2
+  ) {
+    choosing.value = id
+  } else {
+    place(id)
+  }
+}
+
+/** The cards the joker can stand for in the straight being chosen. */
+const jokerEnds = computed(() => {
+  const series = table.value.find(({ id }) => id === choosing.value)
+  if (!series || !placing.value) return []
+  const card = placing.value
+  return (['low', 'high'] as const).map((end) => {
+    const result = extendSeries(series, [card], end)
+    const { joker } = result as Extract<typeof result, { ok: true }>
+    return { end, label: rankSuitLabel(joker!.rank, joker!.suit) }
+  })
+})
 
 const instruction = computed(() => {
   switch (myPhase.value) {
@@ -69,6 +216,10 @@ const instruction = computed(() => {
     case 'buying':
       return t('message.vs.buyQuestion', { card: cardLabel(view.value!.discardTop!.code) })
     case 'play':
+      if (options.value) return t('message.vs.layDownConfirm')
+      if (choosing.value !== null) return t('message.vs.jokerAs')
+      if (swap.value) return t('message.vs.pickJokerTarget')
+      if (cantLayDown.value) return t('message.vs.cantLayDown')
       if (!hasPlayed.value) {
         return t(canDiscard.value ? 'message.vs.hintTapDiscard' : 'message.vs.hintSelect')
       }
@@ -128,15 +279,16 @@ onUnmounted(() => window.removeEventListener('resize', measure))
     <Opponents class="area-opponents" :players="view.players" :actor="turn" />
     <TableArea
       class="area-table"
-      :table="view.table"
+      :table="table"
       :players="view.players.map(({ name }) => name)"
-      :targets="[]"
-      :choosing="null"
-      :preview="null"
+      :targets="targets"
+      :choosing="choosing"
+      :preview="preview"
       :discard-top="view.discardTop"
       :draw-count="view.drawPileCount"
       :discard-offered="myPhase === 'buying'"
       :discard-active="canDiscard"
+      @series="tapSeries"
       @draw-pile="tapDrawPile"
       @discard-pile="tapDiscardPile"
     />
@@ -148,9 +300,11 @@ onUnmounted(() => window.removeEventListener('resize', measure))
       class="area-hand"
       :cards="hand"
       :selected="selected"
-      :hidden="[]"
+      :hidden="
+        swap ? [swap.cardId] : (options?.[previewIndex].flatMap(({ cardIds }) => cardIds) ?? [])
+      "
       :is-turn="turn === 0"
-      @select="selected = $event"
+      @select="select"
       @reorder="reorder"
     />
     <InstructionBar class="area-actions" :text="instruction">
@@ -160,6 +314,38 @@ onUnmounted(() => window.removeEventListener('resize', measure))
         </CButton>
         <CButton color="primary" size="sm" @click="store.play({ type: 'buy' })">
           {{ $t('message.vs.buy') }}
+        </CButton>
+      </template>
+      <template v-else-if="options">
+        <div v-if="options.length > 1" class="option-nav">
+          <button type="button" class="nav-btn" @click="stepPreview(-1)">‹</button>
+          <span>{{ previewIndex + 1 }}/{{ options.length }}</span>
+          <button type="button" class="nav-btn" @click="stepPreview(1)">›</button>
+        </div>
+        <CButton color="secondary" size="sm" @click="cancelLayDown">
+          {{ $t('message.vs.cancel') }}
+        </CButton>
+        <CButton
+          color="success"
+          size="sm"
+          @click="send({ type: 'layDown', groups: options[previewIndex] })"
+        >
+          {{ $t('message.vs.confirm') }}
+        </CButton>
+      </template>
+      <template v-else-if="swap || choosing !== null">
+        <Card v-if="swap" :key="swap.joker.id" :code="swap.joker.code" height="52px" />
+        <CButton
+          v-for="{ end, label } in jokerEnds"
+          :key="end"
+          color="primary"
+          size="sm"
+          @click="place(choosing!, end)"
+        >
+          {{ label }}
+        </CButton>
+        <CButton v-if="!swap" color="secondary" size="sm" @click="choosing = null">
+          {{ $t('message.vs.cancel') }}
         </CButton>
       </template>
       <CButton
@@ -225,6 +411,29 @@ onUnmounted(() => window.removeEventListener('resize', measure))
   border-radius: 4px;
   background: white;
   padding: 0 6px;
+}
+.area-actions :deep(.buy-bar) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.area-actions :deep(.bar-buttons) {
+  align-items: center;
+  gap: 6px;
+}
+.option-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.nav-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: white;
+  font-size: 16px;
+  line-height: 1;
 }
 .status {
   text-align: center;
