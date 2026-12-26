@@ -5,7 +5,6 @@ import { useVsComputerStore } from '@/stores/VsComputerStore'
 import ScoreTable from './ScoreTable.vue'
 
 const emit = defineEmits<{
-  back: []
   quit: []
 }>()
 
@@ -53,9 +52,6 @@ const winners = computed(() => {
           </CButton>
         </template>
         <template v-else>
-          <CButton color="secondary" size="sm" @click="emit('back')">
-            {{ $t('message.back') }}
-          </CButton>
           <CButton color="danger" size="sm" @click="emit('quit')">
             {{ $t('message.vs.quit') }}
           </CButton>

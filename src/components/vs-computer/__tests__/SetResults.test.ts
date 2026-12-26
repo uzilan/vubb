@@ -60,13 +60,12 @@ describe('SetResults', () => {
     expect(nextSet).toHaveBeenCalledOnce()
   })
 
-  test('can go back or ask to quit between sets', async () => {
+  test('can ask to quit between sets, but not go back', async () => {
     const { wrapper, quit } = mountIn('setOver', [0, 35, 60, 5])
 
-    await button(wrapper, 'Back')!.trigger('click')
     await button(wrapper, 'Quit game')!.trigger('click')
 
-    expect(wrapper.emitted('back')).toHaveLength(1)
+    expect(button(wrapper, 'Back')).toBeUndefined()
     expect(wrapper.emitted('quit')).toHaveLength(1)
     expect(quit).not.toHaveBeenCalled()
   })

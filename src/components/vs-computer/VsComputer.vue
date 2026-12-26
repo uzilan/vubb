@@ -32,10 +32,6 @@ import SetResults from './SetResults.vue'
 import SetStrip from './SetStrip.vue'
 import TableArea from './TableArea.vue'
 
-const emit = defineEmits<{
-  back: []
-}>()
-
 const store = useVsComputerStore()
 const { t } = useI18n()
 
@@ -285,9 +281,6 @@ onUnmounted(() => window.removeEventListener('resize', measure))
     <div class="top-row">
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
       <div class="top-buttons">
-        <button type="button" class="scores-btn back-btn" @click="emit('back')">
-          {{ $t('message.back') }}
-        </button>
         <button type="button" class="scores-btn" @click="showScores = true">
           {{ $t('message.vs.scores') }}
         </button>
@@ -386,7 +379,7 @@ onUnmounted(() => window.removeEventListener('resize', measure))
       :in-progress="inProgress"
       @close="showScores = false"
     />
-    <SetResults v-if="!inProgress" @back="emit('back')" @quit="showQuit = true" />
+    <SetResults v-if="!inProgress" @quit="showQuit = true" />
     <CModal alignment="center" :visible="showQuit" @close="showQuit = false">
       <CModalHeader>
         <CModalTitle>{{ $t('message.vs.quitConfirm') }}</CModalTitle>

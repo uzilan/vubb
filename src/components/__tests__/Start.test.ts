@@ -94,41 +94,6 @@ describe('Start vs computer', () => {
     expect(useVsComputerStore().game!.players[0].name).toBe('You')
   })
 
-  test('offers to resume a saved game while a tracker game is in progress', () => {
-    const playersStore = usePlayersStore()
-    playersStore.initPlayers()
-    playersStore.confirmNames()
-    useVsComputerStore().start('Alice')
-    const before = JSON.stringify(playersStore.$state)
-
-    const wrapper = mountStart()
-
-    expect(wrapper.findComponent(Boards).exists()).toBe(true)
-    expect(wrapper.find('c-header-stub').exists()).toBe(true)
-    expect(wrapper.findComponent(VsComputer).exists()).toBe(false)
-    expect(wrapper.get('.play-vs').text()).toBe('Resume vs computer')
-    expect(JSON.stringify(playersStore.$state)).toBe(before)
-  })
-
-  test('goes back without quitting and resumes the same game', async () => {
-    const vsStore = useVsComputerStore()
-    const wrapper = mountStart()
-    await startVs(wrapper)
-    const game = vsStore.game
-
-    wrapper.findComponent(VsComputer).vm.$emit('back')
-    await wrapper.vm.$nextTick()
-
-    expect(wrapper.findComponent(VsComputer).exists()).toBe(false)
-    expect(wrapper.find('c-header-stub').exists()).toBe(true)
-    expect(vsStore.game).toBe(game)
-
-    await wrapper.get('.play-vs').trigger('click')
-
-    expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
-    expect(vsStore.game).toBe(game)
-  })
-
   test('uses the player slider for the number of players, the human included', async () => {
     usePlayersStore().numberOfPlayers = 6
     const wrapper = mountStart()
@@ -149,34 +114,13 @@ describe('Start vs computer', () => {
     expect(useVsComputerStore().game).toBeNull()
   })
 
-  test('comes back to the table after a reload when it was open', () => {
-    const vsStore = useVsComputerStore()
-    vsStore.start('Alice')
-    vsStore.open = true
+  test('shows a saved game on return, like the score tracker', () => {
+    useVsComputerStore().start('Alice')
 
     const wrapper = mountStart()
 
     expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
-  })
-
-  test('offers to resume a saved game on the welcome screen', () => {
-    useVsComputerStore().start('Alice', 5)
-
-    const wrapper = mountStart()
-
-    expect(wrapper.get('.play-vs').text()).toBe('Resume vs computer')
-  })
-
-  test('resumes a saved game instead of dealing a new one', async () => {
-    const vsStore = useVsComputerStore()
-    vsStore.start('Alice', 5)
-    const game = vsStore.game
-    const wrapper = mountStart()
-
-    await startVs(wrapper)
-
-    expect(vsStore.game).toBe(game)
-    expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
+    expect(wrapper.find('c-header-stub').exists()).toBe(false)
   })
 
   test('is not offered to other accounts', () => {
@@ -185,7 +129,6 @@ describe('Start vs computer', () => {
 
     const wrapper = mountStart()
 
-    expect(wrapper.find('.play-vs').exists()).toBe(false)
     expect(vsRadio(wrapper)).toBeUndefined()
     expect(wrapper.find('vs-computer-stub').exists()).toBe(false)
   })

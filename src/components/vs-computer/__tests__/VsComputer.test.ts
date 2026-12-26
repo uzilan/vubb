@@ -101,15 +101,6 @@ describe('VsComputer', () => {
     expect(wrapper.find('.draw-pile').classes().includes('active')).toBe(active)
   })
 
-  test('goes back without quitting', async () => {
-    const { store, wrapper } = mountWith(gameIn(draw))
-
-    await button(wrapper, 'Back')!.trigger('click')
-
-    expect(wrapper.emitted('back')).toHaveLength(1)
-    expect(store.game).not.toBeNull()
-  })
-
   test('shows no instructions while a computer decides', () => {
     const { wrapper } = mountWith(gameIn(buying(2), 1))
 
@@ -241,14 +232,14 @@ describe('VsComputer results and quitting', () => {
     expect(wrapper.find('.set-results').exists()).toBe(shown)
   })
 
-  test('can go back or quit from the results of a set', async () => {
+  test('can quit from the results of a set', async () => {
     const { store, wrapper } = mountGame({ kind: 'setOver' })
     const overlayButton = (text: string) =>
       wrapper.findAll('.set-results button').find((found) => found.text() === text)!
 
-    await overlayButton('Back').trigger('click')
-    expect(wrapper.emitted('back')).toHaveLength(1)
-
+    expect(wrapper.findAll('.set-results button').map((found) => found.text())).not.toContain(
+      'Back'
+    )
     await overlayButton('Quit game').trigger('click')
     await flushPromises()
     expect(store.game).not.toBeNull()

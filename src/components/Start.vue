@@ -12,16 +12,8 @@
     <img v-if="showWelcome" src="/ubb.png" class="welcome-logo" alt="UBB" />
     <h1 v-if="showWelcome">{{ $t('message.welcome') }}</h1>
 
-    <VsComputer v-if="vsActive" @back="vsStore.open = false" />
+    <VsComputer v-if="vsActive" />
     <template v-else-if="authStore.user">
-      <CButton
-        v-if="canPlayVs && vsStore.game && playersStore.players.length"
-        color="success"
-        class="play-vs"
-        @click="openVs"
-      >
-        {{ $t('message.vs.resume') }}
-      </CButton>
       <div v-if="!playersStore.players.length" class="players-wrapper">
         <div class="game-type-buttons">
           <div class="radio-group">
@@ -69,9 +61,6 @@
             <span class="radio-label">{{ $t('message.vs.play') }}</span>
           </div>
         </div>
-        <CButton v-if="canPlayVs && vsStore.game" color="success" class="play-vs" @click="openVs">
-          {{ $t('message.vs.resume') }}
-        </CButton>
         <Players @start="startGame" />
       </div>
       <WelcomeStats v-if="!playersStore.players.length" class="welcome-stats-bottom" />
@@ -115,7 +104,6 @@ import Boards from '@/components/boards/Boards.vue'
 import GameSaved from '@/components/GameSaved.vue'
 import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
-import { CButton } from '@coreui/vue/dist/esm/components/button'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { User } from '@firebase/auth'
@@ -137,7 +125,7 @@ const { t } = useI18n()
 const VS_COMPUTER_EMAIL = 'uzi.landsmann@gmail.com'
 const canPlayVs = computed(() => authStore.user?.email === VS_COMPUTER_EMAIL)
 /** The vs-computer table takes over the whole screen. */
-const vsActive = computed(() => vsStore.open && canPlayVs.value && !!vsStore.game)
+const vsActive = computed(() => canPlayVs.value && !!vsStore.game)
 const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)
 const activeTab = ref('normal-board')
 const buildNumber = __BUILD_NUMBER__
@@ -148,19 +136,13 @@ const saveGame = () => {
   playersStore.reset()
 }
 
-/** Shows the table, dealing a game first if there is none. */
-const openVs = () => {
-  if (!vsStore.game)
+/** Start under the player slider: a vs computer game or the score tracker. */
+const startGame = () => {
+  if (activeTab.value === 'vs-computer' && canPlayVs.value)
     vsStore.start(
       authStore.user!.displayName || t('message.vs.you'),
       playersStore.numberOfPlayers - 1
     )
-  vsStore.open = true
-}
-
-/** Start under the player slider: a vs computer game or the score tracker. */
-const startGame = () => {
-  if (activeTab.value === 'vs-computer' && canPlayVs.value) openVs()
   else playersStore.initPlayers()
 }
 
@@ -212,11 +194,6 @@ onMounted(() => {
 
 .content.vs-active {
   padding: 0;
-}
-
-.play-vs {
-  display: block;
-  margin: 0 auto 16px;
 }
 
 .welcome-stats-bottom {
