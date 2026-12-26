@@ -58,9 +58,21 @@
             <span class="radio-label">{{ $t('message.longerUbb') }}</span>
           </div>
         </div>
-        <CButton v-if="canPlayVs" color="success" class="play-vs" @click="openVs">
-          {{ $t(vsStore.game ? 'message.vs.resume' : 'message.vs.play') }}
-        </CButton>
+        <div v-if="canPlayVs" class="vs-start">
+          <CFormSelect
+            v-if="!vsStore.game"
+            v-model="computers"
+            class="vs-computers"
+            :aria-label="$t('message.vs.computerPlayers')"
+          >
+            <option v-for="n in [2, 3, 4, 5, 6, 7]" :key="n" :value="String(n)">
+              {{ $t('message.vs.computerCount', n) }}
+            </option>
+          </CFormSelect>
+          <CButton color="success" class="play-vs" @click="openVs">
+            {{ $t(vsStore.game ? 'message.vs.resume' : 'message.vs.play') }}
+          </CButton>
+        </div>
         <Players />
       </div>
       <WelcomeStats v-if="!playersStore.players.length" class="welcome-stats-bottom" />
@@ -108,7 +120,7 @@ import { CButton } from '@coreui/vue/dist/esm/components/button'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { User } from '@firebase/auth'
-import { CFormCheck } from '@coreui/vue/dist/esm/components/form'
+import { CFormCheck, CFormSelect } from '@coreui/vue/dist/esm/components/form'
 import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
 // import { firebaseConfig } from '@/credentials-dev'
 
@@ -122,11 +134,13 @@ const playersStore = usePlayersStore()
 const gamesStore = useGamesStore()
 const vsStore = useVsComputerStore()
 const { t } = useI18n()
-/** Not persisted: a saved game waits behind its resume button. */
 /** Vs computer is only offered to this account for now. */
 const VS_COMPUTER_EMAIL = 'uzi.landsmann@gmail.com'
 const canPlayVs = computed(() => authStore.user?.email === VS_COMPUTER_EMAIL)
+/** Not persisted: a saved game waits behind its resume button. */
 const vsOpen = ref(false)
+/** Computer players in the next new game. */
+const computers = ref('3')
 /** The vs-computer table takes over the whole screen. */
 const vsActive = computed(() => vsOpen.value && canPlayVs.value && !!vsStore.game)
 const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)
@@ -141,7 +155,8 @@ const saveGame = () => {
 
 /** Shows the table, dealing a game first if there is none. */
 const openVs = () => {
-  if (!vsStore.game) vsStore.start(authStore.user!.displayName || t('message.vs.you'))
+  if (!vsStore.game)
+    vsStore.start(authStore.user!.displayName || t('message.vs.you'), Number(computers.value))
   vsOpen.value = true
 }
 
@@ -198,6 +213,21 @@ onMounted(() => {
 .play-vs {
   display: block;
   margin: 0 auto 16px;
+}
+
+.vs-start {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.vs-start .play-vs {
+  margin: 0 0 16px;
+}
+
+.vs-computers {
+  width: auto;
+  height: fit-content;
 }
 
 .welcome-stats-bottom {

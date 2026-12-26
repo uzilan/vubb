@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="opponents">
+  <div class="opponents" :class="{ compact: players.length > 4 }">
     <div
       v-for="(player, i) in players.slice(1)"
       :key="i"
@@ -28,12 +28,13 @@ defineProps<{
 <style scoped>
 .opponents {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 8px;
 }
 .opponent {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -47,6 +48,17 @@ defineProps<{
 }
 .mini-pile {
   height: 30px;
+}
+/* Up to 7 opponents: smaller boxes that wrap onto more rows. */
+.compact .opponent {
+  flex-basis: 80px;
+  padding: 2px 6px;
+}
+.compact .mini-pile {
+  display: none;
+}
+.compact .opp-name {
+  font-size: 13px;
 }
 .opp-name {
   font-weight: 600;

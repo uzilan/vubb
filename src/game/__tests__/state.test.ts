@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { mulberry32 } from '../cards'
-import { actor, dealSet, newGame, SETS, startNextSet, viewFor, type GameState } from '../state'
+import {
+  actor,
+  dealSet,
+  decksFor,
+  newGame,
+  SETS,
+  startNextSet,
+  viewFor,
+  type GameState
+} from '../state'
 import { countCards } from './helpers'
 
 const NAMES = ['You', 'Anna', 'Bo', 'Cleo']
@@ -32,7 +41,24 @@ describe('SETS', () => {
   })
 })
 
+describe('decksFor', () => {
+  it('uses two decks for 3–4 players, three for 5–6 and four for 7–8', () => {
+    expect([3, 4, 5, 6, 7, 8].map(decksFor)).toEqual([2, 2, 3, 3, 4, 4])
+  })
+})
+
 describe('newGame', () => {
+  it('deals from four decks to eight players', () => {
+    const state = newGame(['You', 'A', 'B', 'C', 'D', 'E', 'F', 'G'], mulberry32(1))
+    expect(state.players.map((player) => player.hand.length)).toEqual(Array(8).fill(7))
+    expect(countCards(state)).toBe(216)
+    expect(state.drawPile).toHaveLength(216 - 56 - 1)
+  })
+
+  it('deals from three decks to five players', () => {
+    expect(countCards(newGame(['You', 'A', 'B', 'C', 'D'], mulberry32(1)))).toBe(162)
+  })
+
   it('deals the first set', () => {
     const state = game()
     expect(state.players.map((player) => player.hand.length)).toEqual([7, 7, 7, 7])

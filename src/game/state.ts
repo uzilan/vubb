@@ -77,8 +77,13 @@ export interface PlayerView {
   phase: Phase
 }
 
+/** Two decks for 3–4 players, three for 5–6, four for 7–8. */
+export function decksFor(playerCount: number): number {
+  return Math.ceil(playerCount / 2)
+}
+
 export function dealSet(state: GameState, rng: Rng): GameState {
-  const deck = shuffle(buildDeck(2), rng)
+  const deck = shuffle(buildDeck(decksFor(state.players.length)), rng)
   const { dealt } = SETS[state.setIndex]
   const players = state.players.map((player) => ({
     ...player,

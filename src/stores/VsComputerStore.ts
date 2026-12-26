@@ -6,7 +6,7 @@ import { actor, newGame, startNextSet, viewFor, type GameState } from '@/game/st
 
 export type SortMode = 'suit' | 'rank' | 'custom'
 
-const COMPUTER_NAMES = ['Anna', 'Bo', 'Cleo']
+const COMPUTER_NAMES = ['Anna', 'Bo', 'Cleo', 'Dag', 'Eva', 'Finn', 'Greta']
 const COMPUTER_DELAY = 700
 
 /** The pending computer move. Kept out of the state, which is persisted. */
@@ -44,9 +44,10 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
       this.customOrder = []
       if (this.sortMode === 'custom') this.sortMode = 'suit'
     },
-    start(humanName: string) {
+    /** 2–7 computer players. */
+    start(humanName: string, computers = 3) {
       cancelTimer()
-      this.game = newGame([humanName, ...COMPUTER_NAMES], Math.random)
+      this.game = newGame([humanName, ...COMPUTER_NAMES.slice(0, computers)], Math.random)
       this.error = null
       this.resetOrder()
       this.resume()

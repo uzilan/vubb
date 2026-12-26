@@ -78,12 +78,12 @@ describe('SetResults', () => {
     expect(button(wrapper, 'Next set')).toBeUndefined()
   })
 
-  test('plays again under the same name', async () => {
+  test('plays again under the same name with the same number of computers', async () => {
     const { wrapper, start } = mountIn('gameOver', [40, 120, 40, 200])
 
     await button(wrapper, 'Play again')!.trigger('click')
 
-    expect(start).toHaveBeenCalledWith('Me')
+    expect(start).toHaveBeenCalledWith('Me', 3)
   })
 
   test('goes back by quitting', async () => {

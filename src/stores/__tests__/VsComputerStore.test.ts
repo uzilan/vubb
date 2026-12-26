@@ -58,6 +58,25 @@ describe('start', () => {
     expect(store.game!.players.map((player) => player.name)).toEqual(['Uzi', 'Anna', 'Bo', 'Cleo'])
   })
 
+  test('seats the chosen number of computer players', () => {
+    const store = useVsComputerStore()
+
+    store.start('Uzi', 7)
+
+    expect(store.game!.players.map((player) => player.name)).toEqual([
+      'Uzi',
+      'Anna',
+      'Bo',
+      'Cleo',
+      'Dag',
+      'Eva',
+      'Finn',
+      'Greta'
+    ])
+    store.start('Uzi', 2)
+    expect(store.game!.players).toHaveLength(3)
+  })
+
   test('drops a custom hand order but keeps a rank sort', () => {
     const store = useVsComputerStore()
     store.setSort('custom')

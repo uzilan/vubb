@@ -24,7 +24,10 @@ import { useVsComputerStore } from '@/stores/VsComputerStore'
 
 const mountStart = () =>
   shallowMount(Start, {
-    global: { plugins: [inter], stubs: { CButton: false } }
+    global: {
+      plugins: [inter],
+      stubs: { CButton: false, CFormSelect: false, CFormControlWrapper: false }
+    }
   })
 
 beforeEach(() => {
@@ -111,6 +114,24 @@ describe('Start vs computer', () => {
 
     expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
     expect(vsStore.game).toBe(game)
+  })
+
+  test('starts a game with the chosen number of computer players', async () => {
+    const wrapper = mountStart()
+
+    await wrapper.get('select.vs-computers').setValue('6')
+    await wrapper.get('.play-vs').trigger('click')
+
+    expect(useVsComputerStore().game!.players).toHaveLength(7)
+  })
+
+  test('hides the computer count while a game is saved', () => {
+    useVsComputerStore().start('Alice', 5)
+
+    const wrapper = mountStart()
+
+    expect(wrapper.find('select.vs-computers').exists()).toBe(false)
+    expect(wrapper.get('.play-vs').text()).toBe('Resume vs computer')
   })
 
   test('is not offered to other accounts', () => {

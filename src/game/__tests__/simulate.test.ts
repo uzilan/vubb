@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chooseMove } from '../ai'
 import { mulberry32 } from '../cards'
 import { applyMove } from '../moves'
-import { actor, newGame, startNextSet, viewFor, type GameState } from '../state'
+import { actor, decksFor, newGame, startNextSet, viewFor, type GameState } from '../state'
 import { countCards } from './helpers'
 
 const idsOf = (state: GameState) =>
@@ -17,9 +17,16 @@ describe('a game between computer players', () => {
   // 5113 and 9336 reach a table that no card fits, so only the reshuffle limit ends the set.
   const seeds = [...Array.from({ length: 20 }, (_, i) => i + 1), 5113, 9336]
 
-  it.each(seeds)('finishes with seed %i', (seed) => {
+  const NAMES = ['You', 'Anna', 'Bo', 'Cleo', 'Dag', 'Eva', 'Finn', 'Greta']
+  const games = [
+    ...seeds.map((seed) => [4, seed]),
+    ...[3, 5, 6, 7, 8].flatMap((players) => [1, 2, 3].map((seed) => [players, seed]))
+  ]
+
+  it.each(games)('finishes with %i players, seed %i', (playerCount, seed) => {
     const rng = mulberry32(seed)
-    let state = newGame(['You', 'Anna', 'Bo', 'Cleo'], rng)
+    let state = newGame(NAMES.slice(0, playerCount), rng)
+    const total = decksFor(playerCount) * 54
     let moves = 0
     for (; state.phase.kind !== 'gameOver' && moves < 20_000; moves++) {
       if (state.phase.kind === 'setOver') {
@@ -32,7 +39,7 @@ describe('a game between computer players', () => {
         state = result.state
       }
       // Plain checks: an expect per move would dominate the run time.
-      if (countCards(state) !== 108 || new Set(idsOf(state)).size !== 108)
+      if (countCards(state) !== total || new Set(idsOf(state)).size !== total)
         throw new Error(`move ${moves}: cards lost or duplicated`)
     }
     expect(state.phase.kind).toBe('gameOver')

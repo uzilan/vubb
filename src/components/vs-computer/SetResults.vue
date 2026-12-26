@@ -44,7 +44,11 @@ const winners = computed(() => {
           <CButton color="secondary" size="sm" @click="store.quit()">
             {{ $t('message.back') }}
           </CButton>
-          <CButton color="primary" size="sm" @click="store.start(game.players[0].name)">
+          <CButton
+            color="primary"
+            size="sm"
+            @click="store.start(game.players[0].name, game.players.length - 1)"
+          >
             {{ $t('message.vs.playAgain') }}
           </CButton>
         </template>
