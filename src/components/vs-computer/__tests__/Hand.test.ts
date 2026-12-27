@@ -15,7 +15,7 @@ const cards = ['c2', 'c3', 'c4'].map((code, i) => ({ id: i + 10, code }))
 
 const mountHand = (props = {}) =>
   mount(Hand, {
-    props: { cards, selected: null, hidden: [], isTurn: false, ...props },
+    props: { cards, selected: null, hidden: [], fresh: [], isTurn: false, ...props },
     global: { plugins: [inter] }
   })
 

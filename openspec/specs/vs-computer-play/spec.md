@@ -48,7 +48,11 @@ In the draw phase, tapping the draw pile SHALL draw and tapping the discard pile
 - **THEN** the user gets the discard and one extra card
 
 ### Requirement: Hand
-Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. New cards SHALL go last in the user's own order.
+Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. New cards SHALL go last in the user's own order. Cards that came into the hand (drawn, taken from the discard pile, bought, or the extra card for buying) SHALL be outlined until the user next gives a card away, and SHALL NOT be outlined after a new deal.
+
+#### Scenario: Drawn card is marked
+- **WHEN** the user draws from the pile while the hand is sorted by suit
+- **THEN** the new card is outlined in orange wherever the sorting put it
 
 #### Scenario: Drag a card
 - **WHEN** the user drags a card to another place in the hand

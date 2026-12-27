@@ -222,6 +222,37 @@ describe('VsComputer', () => {
     vi.unstubAllGlobals()
   })
 
+  test('marks the cards that came into the hand until the user gives one away', async () => {
+    const game = gameIn(draw)
+    const { store, wrapper } = mountWith(game)
+    const [me] = game.players
+    const drawn = { id: 990, code: 'h7' }
+    const bought = [
+      { id: 991, code: 's7' },
+      { id: 992, code: 'c3' }
+    ]
+    const withHand = (hand: typeof me.hand) => ({
+      ...store.game!,
+      players: [{ ...me, hand }, ...store.game!.players.slice(1)]
+    })
+    const fresh = () =>
+      wrapper.findAll('.hand-card.fresh').map((card) => card.attributes('data-id'))
+
+    expect(fresh()).toEqual([])
+
+    store.game = withHand([...me.hand, drawn])
+    await flushPromises()
+    expect(fresh()).toEqual(['990'])
+
+    store.game = withHand([...me.hand, drawn, ...bought])
+    await flushPromises()
+    expect(fresh().sort()).toEqual(['990', '991', '992'])
+
+    store.game = withHand([...me.hand.slice(1), drawn, ...bought])
+    await flushPromises()
+    expect(fresh()).toEqual([])
+  })
+
   test('scales the game to fill a desktop window, but not a phone', async () => {
     // the game's size before zooming; jsdom does no layout
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420)

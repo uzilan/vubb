@@ -10,6 +10,8 @@ const props = defineProps<{
   cards: PlayingCard[]
   selected: number | null
   hidden: number[]
+  /** Cards that just came into the hand. */
+  fresh: number[]
   isTurn: boolean
 }>()
 
@@ -115,6 +117,7 @@ function onUp() {
         class="hand-card"
         :class="{
           selected: card.id === selected,
+          fresh: fresh.includes(card.id),
           dragging: drag?.order && drag.id === card.id
         }"
         :data-id="card.id"
@@ -166,6 +169,12 @@ function onUp() {
   pointer-events: none;
   -webkit-user-drag: none;
   transition: transform 0.1s;
+}
+/* a new card stands out wherever sorting put it */
+.hand-card.fresh :deep(img) {
+  outline: 3px solid #f0ad4e;
+  border-radius: 4px;
+  box-shadow: 0 0 8px #f0ad4e;
 }
 /* lifts the image, not the card, whose box is measured for the drop position */
 .hand-card.selected :deep(img) {

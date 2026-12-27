@@ -86,6 +86,19 @@ watch(
   }
 )
 
+/** Cards that came into the hand since the user last gave any away, so they can be spotted. */
+const fresh = ref<number[]>([])
+watch(
+  () => [store.game?.setIndex, view.value?.hand.map(({ id }) => id) ?? []] as const,
+  ([setIndex, ids], [oldSetIndex, oldIds]) => {
+    // a new deal is all new; marking every card would mark none
+    if (setIndex !== oldSetIndex) return void (fresh.value = [])
+    const added = ids.filter((id) => !oldIds.includes(id))
+    const gaveAway = oldIds.some((id) => !ids.includes(id))
+    fresh.value = gaveAway ? added : [...fresh.value, ...added]
+  }
+)
+
 function reorder(ids: number[]) {
   store.setCustomOrder(ids)
   store.setSort('custom')
@@ -334,6 +347,7 @@ onUnmounted(() => {
       :hidden="
         swap ? [swap.cardId] : (options?.[previewIndex].flatMap(({ cardIds }) => cardIds) ?? [])
       "
+      :fresh="fresh"
       :is-turn="turn === 0"
       @select="select"
       @reorder="reorder"
