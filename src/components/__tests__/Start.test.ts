@@ -17,7 +17,6 @@ vi.mock('firebase/compat/firestore', () => ({}))
 import Start from '@/components/Start.vue'
 import Players from '@/components/Players.vue'
 import { CFormCheck } from '@coreui/vue/dist/esm/components/form'
-import Boards from '@/components/boards/Boards.vue'
 import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { inter } from '@/i18n'
 import { useAuthStore } from '@/stores/AuthStore'
