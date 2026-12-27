@@ -38,6 +38,16 @@ import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
   flex-shrink: 0;
 }
 
+.top-bar :deep(.btn-primary) {
+  --cui-btn-bg: var(--ubb-teal);
+  --cui-btn-border-color: var(--ubb-teal);
+  --cui-btn-hover-bg: var(--ubb-teal-dark);
+  --cui-btn-hover-border-color: var(--ubb-teal-dark);
+  --cui-btn-active-bg: var(--ubb-teal-dark);
+  --cui-btn-active-border-color: var(--ubb-teal-dark);
+  --cui-btn-focus-shadow-rgb: 31, 111, 120;
+}
+
 .top-bar :deep(.icon) {
   width: 14px !important;
   height: 14px !important;

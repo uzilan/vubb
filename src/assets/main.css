@@ -1,5 +1,11 @@
 @import './base.css';
 
+:root {
+  /* the vs computer table and the top bar's buttons */
+  --ubb-teal: #1f6f78;
+  --ubb-teal-dark: #195960;
+}
+
 
 .example {
   height: 80px;
