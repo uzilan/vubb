@@ -125,9 +125,8 @@ watch(
   padding: 24px 0;
 }
 .owner-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  /* the owner's name floats in the corner, leaving the width to the cards */
+  position: relative;
   padding: 2px 0;
 }
 .owner-row + .owner-row {
@@ -140,10 +139,17 @@ watch(
   padding: 2px 4px;
 }
 .owner {
-  width: 40px;
-  flex-shrink: 0;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.9);
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 10px;
+  line-height: 14px;
+  color: #fff;
+  pointer-events: none;
 }
 .owner-series {
   display: flex;

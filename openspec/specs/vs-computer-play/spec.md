@@ -13,11 +13,18 @@ While a vs computer game exists for the allow-listed account, the app SHALL show
 - **THEN** the same game is shown and play continues from where it was
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed) with Scores and Quit game buttons; one box per computer player with their name and card count, the box of the player to act highlighted; the table, with each player's series and the draw pile (with its count) and discard pile; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+The screen SHALL show, from the top: the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed) with Scores and Quit game buttons; one box per computer player with their name and card count, the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
 
 #### Scenario: Status line
 - **WHEN** Finn discards the K♦
 - **THEN** the status line reads "Finn discarded K♦"
+
+### Requirement: Table
+The table SHALL show one row per player who has laid down, computer players first and the user last, each with that player's series. Each row SHALL be tagged with the player's name ("You" for the user) in a small label in its top-right corner, taking no width from the cards. Below the rows SHALL be the draw pile, with its count, and the discard pile.
+
+#### Scenario: Row tag
+- **WHEN** Bo has laid down
+- **THEN** Bo's series are shown in a row with a "Bo" tag in its top-right corner
 
 ### Requirement: Red suits
 Hearts and diamonds in texts SHALL be shown in red: in the instruction bar, in the status line (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
