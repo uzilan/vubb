@@ -18,6 +18,12 @@ describe('orderHand', () => {
     expect(codes(orderHand(cards, 'rank', []))).toEqual(['c2', 'd2', 'ck', 'bj'])
   })
 
+  test('by rank, aces go after kings and before jokers', () => {
+    const withAces = ['c1', 'bj', 's2', 'sk', 'd1'].map((code, id) => ({ id, code }))
+
+    expect(codes(orderHand(withAces, 'rank', []))).toEqual(['s2', 'sk', 'c1', 'd1', 'bj'])
+  })
+
   test('custom order first, other cards after in their original order', () => {
     expect(codes(orderHand(cards, 'custom', [2, 0]))).toEqual(['d2', 'ck', 'bj', 'c2'])
   })
