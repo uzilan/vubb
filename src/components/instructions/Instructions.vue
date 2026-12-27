@@ -195,6 +195,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
       <li>{{ $t('message.addingToSeries') }}</li>
       <li>{{ $t('message.setsArePlayedThus4') }}</li>
       <li>{{ $t('message.setsArePlayedThus5') }}</li>
+      <li>{{ $t('message.emptyDrawPile') }}</li>
       <li>{{ $t('message.setsArePlayedThus6') }}</li>
     </ol>
     <hr />

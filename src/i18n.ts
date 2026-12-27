@@ -86,6 +86,8 @@ export const inter = createI18n({
           "Lastly, the player discards a card in the discard pile. After that, it is the next player's turn.",
         setsArePlayedThus5:
           'The set continues until one player has no cards left. A player can go out by laying down their last cards; they do not need to discard a final card.',
+        emptyDrawPile:
+          'When the draw pile runs out, the discard pile, except its top card, is shuffled into a new draw pile. This happens at most twice per set; the next time the draw pile runs out, the set ends and every player counts their points.',
         setsArePlayedThus6:
           'At the end of the set, every player counts their points and registers them in the table. Then the next set begins, and the new dealer is the one sitting to the left of the old dealer.',
         buying1:
@@ -287,6 +289,8 @@ export const inter = createI18n({
           'Sist slänger spelaren ett kort i slänghögen. Därefter är det nästa spelarens tur.',
         setsArePlayedThus5:
           'Omgången fortsätter till en spelare har gjort sig av med alla sina kort. Man kan gå ut genom att lägga ner sina sista kort; man behöver inte slänga ett sista kort.',
+        emptyDrawPile:
+          'När draghögen tar slut blandas kasthögen, utom dess översta kort, till en ny draghög. Det sker högst två gånger per omgång; nästa gång draghögen tar slut är omgången över och alla spelare räknar sina poäng.',
         setsArePlayedThus6:
           'Vid omgångens slut räknar alla spelare sina poäng och registrerar dem i tabellen. Därefter börjar nästa omgång, och den nya dealer är den som sitter til vänster om den gamla dealern.',
         buying1:
