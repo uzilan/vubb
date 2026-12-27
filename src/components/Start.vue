@@ -246,7 +246,7 @@ onMounted(() => {
 @media (max-width: 430px) {
   .welcome-logo {
     width: 50%;
-    max-width: 150px;
+    max-width: 180px;
   }
 }
 
