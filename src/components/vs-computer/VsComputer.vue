@@ -86,7 +86,7 @@ watch(
   }
 )
 
-/** Cards that came into the hand since the user last gave any away, so they can be spotted. */
+/** The cards of the latest pickup (a draw, or a buy with its extra card), so they can be spotted. */
 const fresh = ref<number[]>([])
 watch(
   () => [store.game?.setIndex, view.value?.hand.map(({ id }) => id) ?? []] as const,
@@ -95,7 +95,8 @@ watch(
     if (setIndex !== oldSetIndex) return void (fresh.value = [])
     const added = ids.filter((id) => !oldIds.includes(id))
     const gaveAway = oldIds.some((id) => !ids.includes(id))
-    fresh.value = gaveAway ? added : [...fresh.value, ...added]
+    if (added.length) fresh.value = added
+    else if (gaveAway) fresh.value = []
   }
 )
 

@@ -271,7 +271,7 @@ describe('VsComputer', () => {
     vi.restoreAllMocks()
   })
 
-  test('marks the cards that came into the hand until the user gives one away', async () => {
+  test('marks the cards of the latest pickup until the user gives one away', async () => {
     const game = gameIn(draw)
     const { store, wrapper } = mountWith(game)
     const [me] = game.players
@@ -293,9 +293,10 @@ describe('VsComputer', () => {
     await flushPromises()
     expect(fresh()).toEqual(['990'])
 
+    // a buy replaces the marks with the bought card and its extra card
     store.game = withHand([...me.hand, drawn, ...bought])
     await flushPromises()
-    expect(fresh().sort()).toEqual(['990', '991', '992'])
+    expect(fresh().sort()).toEqual(['991', '992'])
 
     store.game = withHand([...me.hand.slice(1), drawn, ...bought])
     await flushPromises()

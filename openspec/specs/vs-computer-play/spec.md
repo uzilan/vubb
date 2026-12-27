@@ -48,15 +48,22 @@ In the draw phase, tapping the draw pile SHALL draw and tapping the discard pile
 - **THEN** the user gets the discard and one extra card
 
 ### Requirement: Hand
-Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. New cards SHALL go last in the user's own order. Cards that came into the hand (drawn, taken from the discard pile, bought, or the extra card for buying) SHALL be outlined until the user next gives a card away, and SHALL NOT be outlined after a new deal.
+Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. New cards SHALL go last in the user's own order.
+
+#### Scenario: Drag a card
+- **WHEN** the user drags a card to another place in the hand
+- **THEN** the hand keeps that order and the sort button shows "Your order"
+
+### Requirement: New cards are marked
+The cards of the latest pickup (a drawn card, a card taken from the discard pile, or a bought card with its extra card) SHALL be outlined until the next pickup or until the user gives a card away. Nothing SHALL be outlined after a new deal.
 
 #### Scenario: Drawn card is marked
 - **WHEN** the user draws from the pile while the hand is sorted by suit
 - **THEN** the new card is outlined in orange wherever the sorting put it
 
-#### Scenario: Drag a card
-- **WHEN** the user drags a card to another place in the hand
-- **THEN** the hand keeps that order and the sort button shows "Your order"
+#### Scenario: Only the latest pickup
+- **WHEN** the user bought a card earlier and now draws from the pile
+- **THEN** only the drawn card is outlined
 
 ### Requirement: Discarding
 With a card selected in the play phase, the discard pile SHALL be highlighted and tapping it SHALL discard that card. There SHALL be no Discard button.
