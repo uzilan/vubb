@@ -112,11 +112,15 @@ The layout SHALL switch to landscape (table on the left, info on the right, hand
 - **THEN** the landscape layout is shown
 
 ### Requirement: Desktop scaling
-When the window is wider than tall and more than 600 px high, the whole game SHALL be scaled up to fit the window's height (and width), at most 2×, never below 1×. The scale SHALL follow the window and the game's own height, so the hand stays in view as the table fills.
+When the window is wider than tall and more than 600 px high, the whole game SHALL be scaled up to fit the window's height (and width), at most 2×, never below 1×. The scale SHALL follow the window and the game's own height, so the hand stays in view as the table fills. Within a set the scale SHALL only shrink as the game grows; it SHALL grow again only when the window is resized or a new set starts, so it cannot flicker between two sizes.
 
 #### Scenario: Large desktop window
 - **WHEN** the game is shown in a 1500×860 window with an empty table
 - **THEN** it is scaled up so it fills the window's height
+
+#### Scenario: No flicker
+- **WHEN** a row of series wraps at one scale and fits at the smaller one
+- **THEN** the game settles at the smaller scale instead of switching back and forth
 
 #### Scenario: Phone
 - **WHEN** the game is shown on a phone held upright

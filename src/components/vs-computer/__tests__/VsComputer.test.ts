@@ -222,6 +222,55 @@ describe('VsComputer', () => {
     vi.unstubAllGlobals()
   })
 
+  test('only shrinks as the game changes height, so it cannot flicker', async () => {
+    let observed = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          observed = callback
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    )
+    let height = 500
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height)
+    vi.stubGlobal('innerWidth', 1500)
+    vi.stubGlobal('innerHeight', 800)
+    const { store, wrapper } = mountWith(gameIn(draw))
+    const zoom = async () => {
+      await wrapper.vm.$nextTick()
+      return wrapper.find('.vs').attributes('style')
+    }
+    expect(await zoom()).toContain('zoom: 1.6')
+
+    // a row wraps: taller, so smaller
+    height = 640
+    observed()
+    expect(await zoom()).toContain('zoom: 1.25')
+
+    // the row fits again at the smaller size: stays small instead of looping
+    height = 500
+    observed()
+    expect(await zoom()).toContain('zoom: 1.25')
+
+    window.dispatchEvent(new Event('resize'))
+    expect(await zoom()).toContain('zoom: 1.6')
+
+    height = 640
+    observed()
+    height = 500
+    store.game = { ...store.game!, setIndex: 1 }
+    observed()
+    expect(await zoom()).toContain('zoom: 1.6')
+
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
   test('marks the cards that came into the hand until the user gives one away', async () => {
     const game = gameIn(draw)
     const { store, wrapper } = mountWith(game)

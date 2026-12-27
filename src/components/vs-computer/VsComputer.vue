@@ -277,31 +277,42 @@ const isLandscape = ref(false)
 const vsEl = ref<HTMLElement | null>(null)
 const zoom = ref(1)
 const MAX_ZOOM = 2
-const measure = () => {
+/** The set the zoom last fitted; within a set the game only shrinks. */
+let zoomedSet: number | undefined
+/**
+ * Growing back as the game gets shorter would loop: a row that wraps at one zoom fits at the
+ * other, so the screen would flicker between two sizes. It grows again on a resize or a new set.
+ */
+const measure = (resized: boolean) => {
   const { innerWidth: width, innerHeight: height } = window
   isLandscape.value = width > height && height <= 600
   const el = vsEl.value
   // offsetWidth and offsetHeight are the size before zooming
-  zoom.value =
+  const fit =
     el && width > height && height > 600
       ? Math.min(Math.max(Math.min(height / el.offsetHeight, width / el.offsetWidth), 1), MAX_ZOOM)
       : 1
+  const setIndex = store.game?.setIndex
+  if (fit < zoom.value || resized || setIndex !== zoomedSet) zoom.value = fit
+  zoomedSet = setIndex
 }
+const onResize = () => measure(true)
 
 // jsdom has no ResizeObserver
-const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+const observer =
+  typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure(false))
 watch(vsEl, (el, old) => {
   if (old) observer?.unobserve(old)
   if (el) observer?.observe(el)
 })
 
 onMounted(() => {
-  measure()
-  window.addEventListener('resize', measure)
+  measure(true)
+  window.addEventListener('resize', onResize)
   store.resume()
 })
 onUnmounted(() => {
-  window.removeEventListener('resize', measure)
+  window.removeEventListener('resize', onResize)
   observer?.disconnect()
 })
 </script>
