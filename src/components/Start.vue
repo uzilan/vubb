@@ -104,6 +104,7 @@ import Boards from '@/components/boards/Boards.vue'
 import GameSaved from '@/components/GameSaved.vue'
 import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
+import { canPlayVsComputer } from '@/vsComputerAccess'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { User } from '@firebase/auth'
@@ -121,9 +122,8 @@ const playersStore = usePlayersStore()
 const gamesStore = useGamesStore()
 const vsStore = useVsComputerStore()
 const { t } = useI18n()
-/** Vs computer is only offered to this account for now. */
-const VS_COMPUTER_EMAIL = 'uzi.landsmann@gmail.com'
-const canPlayVs = computed(() => authStore.user?.email === VS_COMPUTER_EMAIL)
+/** Vs computer is only offered to a few accounts for now. */
+const canPlayVs = computed(() => canPlayVsComputer(authStore.user?.email))
 /** The vs-computer table takes over the whole screen. */
 const vsActive = computed(() => canPlayVs.value && !!vsStore.game)
 const showWelcome = computed(() => !vsActive.value && !playersStore.players.length)

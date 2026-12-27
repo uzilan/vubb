@@ -6,7 +6,7 @@ The screen where the user plays UBB against the computer players: the table, the
 ## Requirements
 
 ### Requirement: Game takes over the screen
-While a vs computer game exists for the allow-listed account, the app SHALL show only the vs computer screen, without the app header. The game SHALL be kept in the browser's local storage, with the hand's sort mode and custom order, and SHALL be shown again after a reload until it is quit or ends. Computer moves SHALL resume after a reload.
+While a vs computer game exists and an allow-listed account is signed in, the app SHALL show only the vs computer screen, without the app header. The game SHALL be kept in the browser's local storage, with the hand's sort mode and custom order, and SHALL be shown again after a reload until it is quit or ends. Computer moves SHALL resume after a reload.
 
 #### Scenario: Reload mid-game
 - **WHEN** the user reloads during a vs computer game

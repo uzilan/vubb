@@ -6,7 +6,7 @@ Lets a signed-in user choose what to play, how many players take part and, for t
 ## Requirements
 
 ### Requirement: Game type choice
-When no game is in progress, the app SHALL show a radio choice of game type: UBB, Long UBB and Longer UBB, plus "Play vs computer" for the allow-listed account. UBB SHALL be selected by default.
+When no game is in progress, the app SHALL show a radio choice of game type: UBB, Long UBB and Longer UBB, plus "Play vs computer" for allow-listed accounts. UBB SHALL be selected by default.
 
 #### Scenario: Default choice
 - **WHEN** a signed-in user opens the app with no game in progress

@@ -19,6 +19,7 @@
     "@coreui/icons-vue": "^2.2.3",
     "@coreui/vue": "^5.11.0",
     "@coreui/vue-chartjs": "^3.0.0",
+    "@noble/hashes": "^2.5.1",
     "chartjs-plugin-datalabels": "^2.2.0",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
