@@ -262,7 +262,7 @@ h1 {
 }
 
 .build-info {
-  text-align: right;
+  text-align: center;
   padding: 0 8px 2px;
   font-size: 0.7rem;
   color: rgba(255, 255, 255, 0.5);
