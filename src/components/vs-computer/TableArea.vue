@@ -106,7 +106,7 @@ watch(
 
 <style scoped>
 .table-area {
-  background: hsl(152, 38%, 42%);
+  background: #1f6f78;
   border-radius: 8px;
   padding: 6px;
   min-height: 90px;
