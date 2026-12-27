@@ -1,22 +1,25 @@
 <script setup lang="ts">
 defineProps<{
-  /** All seats; seat 0, the human, isn't shown. */
+  /** All seats, the human's first. */
   players: { name: string; handCount: number }[]
   actor: number | null
 }>()
+
+/** The human's name is their account's full name; the boxes only have room for the first. */
+const firstName = (name: string) => name.trim().split(/\s+/)[0]
 </script>
 
 <template>
-  <div class="opponents" :class="{ compact: players.length > 4 }">
+  <div class="opponents" :class="{ compact: players.length > 3 }">
     <div
-      v-for="(player, i) in players.slice(1)"
+      v-for="(player, i) in players"
       :key="i"
       class="opponent"
-      :class="{ 'is-current': actor === i + 1 }"
+      :class="{ 'is-current': actor === i }"
     >
       <img src="/SVG-cards/pile.svg" class="mini-pile" alt="" />
       <div>
-        <div class="opp-name">{{ player.name }}</div>
+        <div class="opp-name">{{ firstName(player.name) }}</div>
         <div class="opp-count">
           {{ $t('message.vs.cardCount', { n: player.handCount }, player.handCount) }}
         </div>
@@ -49,7 +52,7 @@ defineProps<{
 .mini-pile {
   height: 30px;
 }
-/* Up to 7 opponents: smaller boxes that wrap onto more rows. */
+/* 4 to 8 players: smaller boxes that wrap onto more rows. */
 .compact .opponent {
   flex-basis: 80px;
   padding: 2px 6px;
