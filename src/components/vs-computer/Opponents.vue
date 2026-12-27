@@ -7,6 +7,9 @@ defineProps<{
 
 /** The human's name is their account's full name; the boxes only have room for the first. */
 const firstName = (name: string) => name.trim().split(/\s+/)[0]
+
+const HUMAN_EMOJI = '🧑'
+const COMPUTER_EMOJI = '🤖'
 </script>
 
 <template>
@@ -19,7 +22,12 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0]
     >
       <img src="/SVG-cards/pile.svg" class="mini-pile" alt="" />
       <div>
-        <div class="opp-name">{{ firstName(player.name) }}</div>
+        <div class="opp-name">
+          <span class="opp-kind" aria-hidden="true">{{
+            i === 0 ? HUMAN_EMOJI : COMPUTER_EMOJI
+          }}</span>
+          {{ firstName(player.name) }}
+        </div>
         <div class="opp-count">
           {{ $t('message.vs.cardCount', { n: player.handCount }, player.handCount) }}
         </div>
@@ -65,6 +73,9 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0]
 }
 .opp-name {
   font-weight: 600;
+}
+.opp-kind {
+  font-size: 0.8em;
 }
 .opp-count {
   font-size: 12px;
