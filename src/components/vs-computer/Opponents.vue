@@ -21,12 +21,12 @@ const COMPUTER_EMOJI = '🤖'
       :class="{ 'is-current': actor === i }"
     >
       <img src="/SVG-cards/pile.svg" class="mini-pile" alt="" />
-      <div>
+      <div class="opp-info">
         <div class="opp-name">
+          {{ firstName(player.name) }}
           <span class="opp-kind" aria-hidden="true">{{
             i === 0 ? HUMAN_EMOJI : COMPUTER_EMOJI
           }}</span>
-          {{ firstName(player.name) }}
         </div>
         <div class="opp-count">
           {{ $t('message.vs.cardCount', { n: player.handCount }, player.handCount) }}
@@ -71,7 +71,14 @@ const COMPUTER_EMOJI = '🤖'
 .compact .opp-name {
   font-size: 13px;
 }
+.opp-info {
+  flex: 1;
+}
 .opp-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
   font-weight: 600;
 }
 .opp-kind {

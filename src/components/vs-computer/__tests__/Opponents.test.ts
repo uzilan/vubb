@@ -18,10 +18,10 @@ describe('Opponents', () => {
 
     const seats = wrapper.findAll('.opponent')
     expect(seats.map((seat) => seat.find('.opp-name').text())).toEqual([
-      '🧑 Ada',
-      '🤖 Anna',
-      '🤖 Bo',
-      '🤖 Cleo'
+      'Ada 🧑',
+      'Anna 🤖',
+      'Bo 🤖',
+      'Cleo 🤖'
     ])
     expect(seats[0].text()).toContain('5 cards')
     expect(seats.map((seat) => seat.classes('is-current'))).toEqual([false, false, true, false])
