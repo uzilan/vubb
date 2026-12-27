@@ -1,0 +1,112 @@
+# vs-computer-play Specification
+
+## Purpose
+The screen where the user plays UBB against the computer players: the table, their hand, the actions of a turn, results, and how the screen adapts to phones and desktops.
+
+## Requirements
+
+### Requirement: Game takes over the screen
+While a vs computer game exists for the allow-listed account, the app SHALL show only the vs computer screen, without the app header. The game SHALL be kept in the browser's local storage, with the hand's sort mode and custom order, and SHALL be shown again after a reload until it is quit or ends. Computer moves SHALL resume after a reload.
+
+#### Scenario: Reload mid-game
+- **WHEN** the user reloads during a vs computer game
+- **THEN** the same game is shown and play continues from where it was
+
+### Requirement: Screen layout
+The screen SHALL show, from the top: the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed) with Scores and Quit game buttons; one box per computer player with their name and card count, the box of the player to act highlighted; the table, with each player's series and the draw pile (with its count) and discard pile; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+
+#### Scenario: Status line
+- **WHEN** Finn discards the K♦
+- **THEN** the status line reads "Finn discarded K♦"
+
+### Requirement: Red suits
+Hearts and diamonds in texts SHALL be shown in red: in the instruction bar, in the status line (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
+
+#### Scenario: Buy question
+- **WHEN** the user is asked "Buy K♥?"
+- **THEN** the ♥ is red
+
+### Requirement: Instruction bar
+The bar SHALL say what the user can do now: draw, the buy question with Pass and Buy, select a card to discard, tap the discard pile, add to a series or discard, confirm a lay-down, choose a joker end, or pick a series for a freed joker. On computer turns it SHALL be hidden but keep its space, so nothing below moves. It SHALL be at least as high as with buttons.
+
+#### Scenario: Computer's turn
+- **WHEN** a computer player is deciding
+- **THEN** the bar is invisible and the hand stays where it was
+
+### Requirement: Drawing and buying
+In the draw phase, tapping the draw pile SHALL draw and tapping the discard pile SHALL take its top card. When the user may buy a discard, the discard pile SHALL be highlighted and the bar SHALL ask to buy it, with Pass and Buy; this SHALL NOT be asked when the user is the next player or has laid down.
+
+#### Scenario: Buy a card
+- **WHEN** the user taps Buy
+- **THEN** the user gets the discard and one extra card
+
+### Requirement: Hand
+Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. New cards SHALL go last in the user's own order.
+
+#### Scenario: Drag a card
+- **WHEN** the user drags a card to another place in the hand
+- **THEN** the hand keeps that order and the sort button shows "Your order"
+
+### Requirement: Discarding
+With a card selected in the play phase, the discard pile SHALL be highlighted and tapping it SHALL discard that card. There SHALL be no Discard button.
+
+#### Scenario: Discard
+- **WHEN** the user selects a card and taps the discard pile
+- **THEN** the card is discarded and the turn passes on
+
+### Requirement: Laying down
+The Lay down button SHALL be shown only on the user's play phase, before they have laid down, and only when the hand can make the set's required series. Lay down SHALL find the ways that lay down the most cards (up to 10, most points first) and preview the first on the table as a "You" row, its cards out of the hand. The bar SHALL ask "Lay down like this?" with ‹ i/n › to step through the options, Cancel and Confirm.
+
+#### Scenario: Nothing to lay down
+- **WHEN** the user's hand cannot make the set's series
+- **THEN** no Lay down button is shown
+
+#### Scenario: Confirm a lay-down
+- **WHEN** the user taps Lay down and then Confirm
+- **THEN** the previewed series are laid down
+
+### Requirement: Adding and joker swaps
+After laying down, the user SHALL add a selected card by tapping a series it fits, which is outlined. When a joker could go at either end, the bar SHALL ask "Joker as" with a button per end. Selecting the card a straight's joker stands for and tapping that straight SHALL swap it; the freed joker SHALL be shown in the bar until the user taps a series without a joker for it.
+
+#### Scenario: Swap a joker
+- **WHEN** the user taps a straight with the selected card its joker stands for
+- **THEN** the joker is freed and the bar asks for a series to put it in
+
+### Requirement: Rejections
+When the engine rejects the user's move, the screen SHALL show the reason until the game moves on.
+
+#### Scenario: Rejected move
+- **WHEN** the user's move is rejected
+- **THEN** the reason is shown in the user's language
+
+### Requirement: Scores and results
+The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, and Play again to start a new game with the same name and player count.
+
+#### Scenario: Game over
+- **WHEN** the seventh set ends
+- **THEN** the winner is announced with Back and Play again
+
+### Requirement: Quitting
+Quit game SHALL ask "Quit this game?" before ending the game; ending it SHALL return to the setup.
+
+#### Scenario: Quit
+- **WHEN** the user confirms Quit game
+- **THEN** the game is removed and the game type choice is shown
+
+### Requirement: Layout follows the window
+The layout SHALL switch to landscape (table on the left, info on the right, hand along the bottom) when the window is wider than tall and at most 600 px high, and be portrait otherwise. There SHALL be no manual toggle. With more than 4 opponents, their boxes SHALL be compact.
+
+#### Scenario: Phone turned sideways
+- **WHEN** a phone is turned to landscape
+- **THEN** the landscape layout is shown
+
+### Requirement: Desktop scaling
+When the window is wider than tall and more than 600 px high, the whole game SHALL be scaled up to fit the window's height (and width), at most 2×, never below 1×. The scale SHALL follow the window and the game's own height, so the hand stays in view as the table fills.
+
+#### Scenario: Large desktop window
+- **WHEN** the game is shown in a 1500×860 window with an empty table
+- **THEN** it is scaled up so it fills the window's height
+
+#### Scenario: Phone
+- **WHEN** the game is shown on a phone held upright
+- **THEN** it is not scaled
