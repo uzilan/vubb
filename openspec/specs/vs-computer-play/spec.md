@@ -13,7 +13,7 @@ While a vs computer game exists and an allow-listed account is signed in, the ap
 - **THEN** the same game is shown and play continues from where it was
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed) with Scores and Quit game buttons; one box per player, the user first (by first name) and then the computer players, with their name and card count, the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+The screen SHALL show, from the top: the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed) with Scores and Quit game buttons; one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
 
 #### Scenario: Status line
 - **WHEN** Finn discards the K♦
@@ -21,7 +21,7 @@ The screen SHALL show, from the top: the set strip (the 7 sets' series icons, th
 
 #### Scenario: User's own box
 - **WHEN** Ada Lovelace plays against Anna, Bo and Cleo
-- **THEN** the boxes read Ada, Anna, Bo and Cleo, and Ada's is highlighted on Ada's turn
+- **THEN** the boxes read Ada 🧑, Anna 🤖, Bo 🤖 and Cleo 🤖, and Ada's is highlighted on Ada's turn
 
 ### Requirement: Table
 The table SHALL show one row per player who has laid down, computer players first and the user last, each with that player's series. Each row SHALL be tagged with the player's name ("You" for the user) in a small label in its top-right corner, taking no width from the cards. Below the rows SHALL be the draw pile, with its count, and the discard pile.
