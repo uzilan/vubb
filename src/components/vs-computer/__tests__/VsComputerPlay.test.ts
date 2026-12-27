@@ -143,14 +143,11 @@ describe('laying down', () => {
     expect(playSpy).not.toHaveBeenCalled()
   })
 
-  test('says when there is nothing to lay down', async () => {
+  test('offers no Lay down when there is nothing to lay down', () => {
     const { wrapper } = mountWith(playing('d5 c9 h2 sk'))
 
-    await click(wrapper, 'Lay down')
-
-    expect(bar(wrapper).text()).toContain("You can't lay down yet")
-    expect(wrapper.find('.preview-row').exists()).toBe(false)
-    expect(handSize(wrapper)).toBe(4)
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Lay down')).toBe(false)
+    expect(bar(wrapper).text()).toContain('Select a card to discard')
   })
 })
 

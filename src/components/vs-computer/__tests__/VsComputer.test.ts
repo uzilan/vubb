@@ -156,6 +156,11 @@ describe('VsComputer', () => {
 
   test('offers to lay down only before having played', async () => {
     const game = gameIn(play)
+    // two trios, what the first set asks for
+    game.players[0].hand = ['c9', 'd9', 'h9', 's2', 'c2', 'd2', 'hk'].map((code, id) => ({
+      id: 900 + id,
+      code
+    }))
     const { store, wrapper } = mountWith(game)
     expect(button(wrapper, 'Lay down')).toBeDefined()
 

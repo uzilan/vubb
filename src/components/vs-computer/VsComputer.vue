@@ -53,7 +53,6 @@ const selectedCard = computed(() => hand.value.find(({ id }) => id === selected.
 /** The ways to lay down being previewed. */
 const options = ref<LayDownGroup[][] | null>(null)
 const previewIndex = ref(0)
-const cantLayDown = ref(false)
 /** A joker swap, not sent until the joker has a new series; `table` is as it looks meanwhile. */
 const swap = ref<{
   seriesId: number
@@ -70,7 +69,6 @@ const canDiscard = computed(
 
 function resetInput() {
   options.value = null
-  cantLayDown.value = false
   swap.value = null
   choosing.value = null
 }
@@ -95,7 +93,6 @@ function reorder(ids: number[]) {
 
 function select(id: number | null) {
   selected.value = id
-  cantLayDown.value = false
   if (!swap.value) choosing.value = null
 }
 
@@ -114,12 +111,17 @@ function tapDiscardPile() {
   else if (canDiscard.value) send({ type: 'discard', cardId: selected.value! })
 }
 
+/** The ways to lay down; Lay down is only offered when there is one. */
+const layDowns = computed(() =>
+  myPhase.value === 'play' && !hasPlayed.value
+    ? findMaxLayDowns(view.value!.hand, SETS[store.game!.setIndex])
+    : []
+)
+
 function startLayDown() {
-  if (myPhase.value !== 'play') return
-  const found = findMaxLayDowns(view.value!.hand, SETS[store.game!.setIndex])
+  if (!layDowns.value.length) return
   selected.value = null
-  cantLayDown.value = !found.length
-  options.value = found.length ? found : null
+  options.value = layDowns.value
   previewIndex.value = 0
 }
 
@@ -229,7 +231,6 @@ const instruction = computed(() => {
       if (options.value) return t('message.vs.layDownConfirm')
       if (choosing.value !== null) return t('message.vs.jokerAs')
       if (swap.value) return t('message.vs.pickJokerTarget')
-      if (cantLayDown.value) return t('message.vs.cantLayDown')
       if (!hasPlayed.value) {
         return t(canDiscard.value ? 'message.vs.hintTapDiscard' : 'message.vs.hintSelect')
       }
@@ -378,12 +379,7 @@ onUnmounted(() => {
           {{ $t('message.vs.cancel') }}
         </CButton>
       </template>
-      <CButton
-        v-else-if="myPhase === 'play' && !hasPlayed"
-        color="success"
-        size="sm"
-        @click="startLayDown"
-      >
+      <CButton v-else-if="layDowns.length" color="success" size="sm" @click="startLayDown">
         {{ $t('message.vs.layDown') }}
       </CButton>
     </InstructionBar>
