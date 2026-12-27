@@ -52,7 +52,7 @@ In the draw phase, tapping the draw pile SHALL draw and tapping the discard pile
 - **THEN** the user gets the discard and one extra card
 
 ### Requirement: Hand
-Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. New cards SHALL go last in the user's own order.
+Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. By rank, aces SHALL go after kings, and jokers last. New cards SHALL go last in the user's own order.
 
 #### Scenario: Drag a card
 - **WHEN** the user drags a card to another place in the hand
