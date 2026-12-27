@@ -7,6 +7,8 @@ vi.mock('firebase/compat/app', () => ({
   default: { firestore: vi.fn() }
 }))
 
+import { CModal } from '@coreui/vue/dist/esm/components/modal'
+import InstructionsWrapper from '@/components/instructions/InstructionsWrapper.vue'
 import VsComputer from '@/components/vs-computer/VsComputer.vue'
 import { mulberry32 } from '@/game/cards'
 import { newGame, type GameState, type Phase } from '@/game/state'
@@ -202,6 +204,21 @@ describe('VsComputer', () => {
     await button(wrapper, 'Scores')!.trigger('click')
 
     expect(wrapper.find('.drawer').classes()).toContain('open')
+  })
+
+  test.each([
+    ['on your turn', draw, 0, '.top-bar'],
+    ['on a computer turn', draw, 1, '.top-bar'],
+    ['between sets', { kind: 'setOver' } as Phase, 0, '.set-results'],
+    ['when the game is over', { kind: 'gameOver' } as Phase, 0, '.set-results']
+  ])('opens the rules %s', async (_, phase, current, place) => {
+    const { wrapper } = mountWith(gameIn(phase, current))
+    const rules = wrapper.get(place).getComponent(InstructionsWrapper)
+    expect(rules.getComponent(CModal).props('visible')).toBe(false)
+
+    await rules.get('.instructions-button').trigger('click')
+
+    expect(rules.getComponent(CModal).props('visible')).toBe(true)
   })
 
   test('follows the window between portrait and landscape, with no toggle', async () => {

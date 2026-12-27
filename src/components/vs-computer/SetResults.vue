@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { CButton } from '@coreui/vue/dist/esm/components/button'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
+import InstructionsWrapper from '@/components/instructions/InstructionsWrapper.vue'
 import ScoreTable from './ScoreTable.vue'
 
 const emit = defineEmits<{
@@ -43,6 +44,7 @@ const winners = computed(() => {
           <CButton color="secondary" size="sm" @click="store.quit()">
             {{ $t('message.back') }}
           </CButton>
+          <InstructionsWrapper />
           <CButton
             color="primary"
             size="sm"
@@ -55,6 +57,7 @@ const winners = computed(() => {
           <CButton color="danger" size="sm" @click="emit('quit')">
             {{ $t('message.vs.quit') }}
           </CButton>
+          <InstructionsWrapper />
           <CButton color="primary" size="sm" @click="store.nextSet()">
             {{ $t('message.vs.nextSet') }}
           </CButton>
@@ -89,7 +92,17 @@ const winners = computed(() => {
 .results-buttons {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+  white-space: nowrap;
+}
+/* like the buttons beside it: small, without an icon */
+.results-buttons :deep(.instructions-button) {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+.results-buttons :deep(.instructions-button .icon) {
+  display: none;
 }
 </style>

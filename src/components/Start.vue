@@ -1,12 +1,10 @@
 <template>
-  <CHeader v-if="!vsActive" class="top-bar">
-    <ResetWrapper />
-    <CHeaderNav class="ms-auto">
-      <Stats />
-      <InstructionsWrapper />
-      <Auth @logoutDone="playersStore.reset" />
-    </CHeaderNav>
-  </CHeader>
+  <TopBar v-if="!vsActive">
+    <template #start><ResetWrapper /></template>
+    <Stats />
+    <InstructionsWrapper />
+    <Auth @logoutDone="playersStore.reset" />
+  </TopBar>
 
   <div class="content" :class="{ welcome: showWelcome, 'vs-active': vsActive }">
     <img v-if="showWelcome" src="/ubb.png" class="welcome-logo" alt="UBB" />
@@ -87,6 +85,7 @@
 
 <script setup lang="ts">
 import Auth from '@/components/Auth.vue'
+import TopBar from '@/components/TopBar.vue'
 import firebase from 'firebase/compat/app'
 import 'firebase/compat/auth'
 import 'firebase/compat/firestore'
@@ -109,7 +108,6 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { User } from '@firebase/auth'
 import { CFormCheck } from '@coreui/vue/dist/esm/components/form'
-import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
 // import { firebaseConfig } from '@/credentials-dev'
 
 // Component name for linting
@@ -198,36 +196,6 @@ onMounted(() => {
 
 .welcome-stats-bottom {
   margin-top: auto;
-}
-
-.top-bar {
-  background-color: rgba(0, 0, 0, 0.15) !important;
-  border-radius: 0 0 8px 8px;
-  border-bottom: none !important;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  gap: 8px;
-  flex-wrap: nowrap !important;
-}
-
-.top-bar :deep(.header-nav) {
-  align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
-  flex-shrink: 0;
-}
-
-.top-bar :deep(.btn) {
-  font-size: 0.75rem !important;
-  padding: 0.2rem 0.5rem !important;
-  line-height: 1.4 !important;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.top-bar :deep(.icon) {
-  width: 14px !important;
-  height: 14px !important;
 }
 
 .players-wrapper {
