@@ -258,19 +258,42 @@ const inProgress = computed(
 
 // the layout follows the window
 const isLandscape = ref(false)
-const measure = () =>
-  (isLandscape.value = window.innerWidth > window.innerHeight && window.innerHeight <= 600)
+// on a desktop window the whole game is scaled up to fill the height, and down again as the
+// table fills, so the hand stays in view
+const vsEl = ref<HTMLElement | null>(null)
+const zoom = ref(1)
+const MAX_ZOOM = 2
+const measure = () => {
+  const { innerWidth: width, innerHeight: height } = window
+  isLandscape.value = width > height && height <= 600
+  const el = vsEl.value
+  // offsetWidth and offsetHeight are the size before zooming
+  zoom.value =
+    el && width > height && height > 600
+      ? Math.min(Math.max(Math.min(height / el.offsetHeight, width / el.offsetWidth), 1), MAX_ZOOM)
+      : 1
+}
+
+// jsdom has no ResizeObserver
+const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+watch(vsEl, (el, old) => {
+  if (old) observer?.unobserve(old)
+  if (el) observer?.observe(el)
+})
 
 onMounted(() => {
   measure()
   window.addEventListener('resize', measure)
   store.resume()
 })
-onUnmounted(() => window.removeEventListener('resize', measure))
+onUnmounted(() => {
+  window.removeEventListener('resize', measure)
+  observer?.disconnect()
+})
 </script>
 
 <template>
-  <div v-if="view" class="vs" :class="{ landscape: isLandscape }">
+  <div v-if="view" ref="vsEl" class="vs" :class="{ landscape: isLandscape }" :style="{ zoom }">
     <div class="top-row">
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
       <div class="top-buttons">

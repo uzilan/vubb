@@ -215,6 +215,32 @@ describe('VsComputer', () => {
 
     vi.unstubAllGlobals()
   })
+
+  test('scales the game to fill a desktop window, but not a phone', async () => {
+    // the game's size before zooming; jsdom does no layout
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(500)
+    const resize = (width: number, height: number) => {
+      vi.stubGlobal('innerWidth', width)
+      vi.stubGlobal('innerHeight', height)
+      window.dispatchEvent(new Event('resize'))
+    }
+    resize(1500, 800)
+    const { wrapper } = mountWith(gameIn(draw))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.vs').attributes('style')).toContain('zoom: 1.6')
+
+    resize(1500, 1200)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.vs').attributes('style')).toContain('zoom: 2')
+
+    resize(390, 844)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.vs').attributes('style')).toContain('zoom: 1')
+
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 })
 
 describe('VsComputer results and quitting', () => {
