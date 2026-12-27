@@ -66,7 +66,8 @@ watch(
               <Card v-for="card in series.cards" :key="card.id" :code="card.code" height="44px" />
             </div>
             <span v-if="series.kind === 'straight' && series.joker" class="joker-note"
-              >🃏 = <SuitText :text="rankSuitLabel(series.joker.rank, series.joker.suit)"
+              ><span class="joker-icon">🃏</span> =
+              <SuitText :text="rankSuitLabel(series.joker.rank, series.joker.suit)"
             /></span>
           </div>
         </div>
@@ -79,7 +80,7 @@ watch(
               <Card v-for="card in group.cards" :key="card.id" :code="card.code" height="44px" />
             </div>
             <span v-if="group.jokerLabel" class="joker-note joker-strong"
-              >🃏 = <SuitText :text="group.jokerLabel"
+              ><span class="joker-icon">🃏</span> = <SuitText :text="group.jokerLabel"
             /></span>
           </div>
         </div>
@@ -178,6 +179,13 @@ watch(
   text-shadow:
     0 0 2px #fff,
     0 0 2px #fff;
+}
+/* the joker emoji, white like the text */
+.joker-icon {
+  filter: grayscale(1) brightness(1.8);
+}
+.series.choosing .joker-icon {
+  filter: none;
 }
 .series.choosing .joker-note {
   color: #000;
