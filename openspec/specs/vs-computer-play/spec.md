@@ -106,11 +106,11 @@ When the engine rejects the user's move, the screen SHALL show the reason until 
 - **THEN** the reason is shown in the user's language
 
 ### Requirement: Scores and results
-The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game, Instructions and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, Instructions, and Play again to start a new game with the same name and player count.
+The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, and Play again to start a new game with the same name and player count.
 
 #### Scenario: Game over
 - **WHEN** the seventh set ends
-- **THEN** the winner is announced with Back, Instructions and Play again
+- **THEN** the winner is announced with Back and Play again
 
 ### Requirement: Quitting
 Quit game SHALL ask "Quit this game?" before ending the game; ending it SHALL return to the setup.

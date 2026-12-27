@@ -207,13 +207,11 @@ describe('VsComputer', () => {
   })
 
   test.each([
-    ['on your turn', draw, 0, '.top-bar'],
-    ['on a computer turn', draw, 1, '.top-bar'],
-    ['between sets', { kind: 'setOver' } as Phase, 0, '.set-results'],
-    ['when the game is over', { kind: 'gameOver' } as Phase, 0, '.set-results']
-  ])('opens the rules %s', async (_, phase, current, place) => {
-    const { wrapper } = mountWith(gameIn(phase, current))
-    const rules = wrapper.get(place).getComponent(InstructionsWrapper)
+    ['on your turn', 0],
+    ['on a computer turn', 1]
+  ])('opens the rules %s', async (_, current) => {
+    const { wrapper } = mountWith(gameIn(draw, current))
+    const rules = wrapper.get('.top-bar').getComponent(InstructionsWrapper)
     expect(rules.getComponent(CModal).props('visible')).toBe(false)
 
     await rules.get('.instructions-button').trigger('click')
