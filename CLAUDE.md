@@ -57,3 +57,10 @@ App.vue → Start.vue (orchestrator)
 - UI components from CoreUI Vue (`@coreui/vue`)
 - DateTime via Luxon
 - i18n via vue-i18n; browser language detection, English fallback
+## Specs (OpenSpec)
+
+`openspec/specs/` describes how the app behaves today. Weigh every change against it:
+
+- Before changing behavior, read the specs it touches. If the request conflicts with a spec, say so before coding.
+- Keep the specs true: a change that alters behavior updates its spec in the same commit. Larger features go through an OpenSpec change (`openspec/changes/`), archived once built.
+- Run `openspec validate --all` before committing spec edits.
