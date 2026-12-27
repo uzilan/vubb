@@ -347,7 +347,7 @@ onUnmounted(() => {
         :discard-top="view.discardTop"
         :draw-count="view.drawPileCount"
         :discard-offered="myPhase === 'buying'"
-        :discard-active="canDiscard"
+        :discard-active="myPhase === 'draw' || canDiscard"
         :draw-active="myPhase === 'draw'"
         @series="tapSeries"
         @draw-pile="tapDrawPile"

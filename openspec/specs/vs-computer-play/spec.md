@@ -49,7 +49,11 @@ The bar SHALL say what the user can do now: draw, the buy question with Pass and
 - **THEN** the bar is invisible and the hand stays where it was
 
 ### Requirement: Drawing and buying
-In the draw phase, tapping the draw pile SHALL draw and tapping the discard pile SHALL take its top card. When the user may buy a discard, the discard pile SHALL be highlighted and the bar SHALL ask to buy it, with Pass and Buy; this SHALL NOT be asked when the user is the next player or has laid down.
+In the user's draw phase, the draw pile and the discard pile SHALL be highlighted alike, both with a hand cursor; tapping the draw pile SHALL draw and tapping the discard pile SHALL take its top card. When the user may buy a discard, the discard pile SHALL be highlighted and the bar SHALL ask to buy it, with Pass and Buy; this SHALL NOT be asked when the user is the next player or has laid down.
+
+#### Scenario: Both piles can be tapped
+- **WHEN** it is the user's turn to draw
+- **THEN** the draw pile and the discard pile have the same outline and a hand cursor
 
 #### Scenario: Buy a card
 - **WHEN** the user taps Buy

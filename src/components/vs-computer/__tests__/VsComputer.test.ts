@@ -97,10 +97,11 @@ describe('VsComputer', () => {
     ['on your draw turn', draw, 0, true],
     ['on a computer draw turn', draw, 1, false],
     ['while you play', play, 0, false]
-  ])('highlights the draw pile %s', (_, phase, current, active) => {
+  ])('highlights both piles %s', (_, phase, current, active) => {
     const { wrapper } = mountWith(gameIn(phase, current))
 
     expect(wrapper.find('.draw-pile').classes().includes('active')).toBe(active)
+    expect(wrapper.find('.discard-pile').classes().includes('active')).toBe(active)
   })
 
   test('shows no instructions while a computer decides', () => {
