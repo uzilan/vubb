@@ -6,7 +6,7 @@ Explains the rules of UBB in the app, with card pictures as examples, so new pla
 ## Requirements
 
 ### Requirement: Rules page
-The header SHALL offer an Instructions button that opens the rules, with links to each section: What is UBB?, Seven sets, Decks, Goal, Sets, Buying, Jokers and Counting points.
+Every screen SHALL offer an Instructions button in its top bar, the vs computer game and its results included, that opens the rules, with links to each section: What is UBB?, Seven sets, Decks, Goal, Sets, Buying, Jokers and Counting points.
 
 #### Scenario: Jump to a section
 - **WHEN** the user taps the Buying link

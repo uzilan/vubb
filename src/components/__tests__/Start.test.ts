@@ -69,7 +69,7 @@ describe('Start vs computer', () => {
 
     expect(useVsComputerStore().game!.players[0].name).toBe('Alice')
     expect(wrapper.find('vs-computer-stub').exists()).toBe(true)
-    expect(wrapper.find('c-header-stub').exists()).toBe(false)
+    expect(wrapper.find('top-bar-stub').exists()).toBe(false)
     expect(wrapper.find('.welcome-logo').exists()).toBe(false)
     expect(wrapper.find('.build-info').exists()).toBe(false)
   })
@@ -119,7 +119,7 @@ describe('Start vs computer', () => {
     const wrapper = mountStart()
 
     expect(wrapper.findComponent(VsComputer).exists()).toBe(true)
-    expect(wrapper.find('c-header-stub').exists()).toBe(false)
+    expect(wrapper.find('top-bar-stub').exists()).toBe(false)
   })
 
   test('is not offered to other accounts', () => {
@@ -139,6 +139,6 @@ describe('Start vs computer', () => {
     const wrapper = mountStart()
 
     expect(wrapper.find('vs-computer-stub').exists()).toBe(false)
-    expect(wrapper.find('c-header-stub').exists()).toBe(true)
+    expect(wrapper.find('top-bar-stub').exists()).toBe(true)
   })
 })

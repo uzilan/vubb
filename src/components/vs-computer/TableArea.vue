@@ -106,7 +106,7 @@ watch(
 
 <style scoped>
 .table-area {
-  background: #1f6f78;
+  background: var(--ubb-teal);
   border-radius: 8px;
   padding: 6px;
   min-height: 90px;

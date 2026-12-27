@@ -11,6 +11,8 @@ import {
   CModalTitle
 } from '@coreui/vue/dist/esm/components/modal'
 import Card from '@/components/instructions/Card.vue'
+import InstructionsWrapper from '@/components/instructions/InstructionsWrapper.vue'
+import TopBar from '@/components/TopBar.vue'
 import { isJoker, rankOf, suitOf, type Card as PlayingCard } from '@/game/cards'
 import { findMaxLayDowns } from '@/game/combos'
 import type { LayDownGroup, Move } from '@/game/moves'
@@ -276,6 +278,7 @@ const isLandscape = ref(false)
 // on a desktop window the whole game is scaled up to fill the height, and down again as the
 // table fills, so the hand stays in view
 const vsEl = ref<HTMLElement | null>(null)
+const topBar = ref<InstanceType<typeof TopBar> | null>(null)
 const zoom = ref(1)
 const MAX_ZOOM = 2
 /** The set the zoom last fitted; within a set the game only shrinks. */
@@ -288,10 +291,12 @@ const measure = (resized: boolean) => {
   const { innerWidth: width, innerHeight: height } = window
   isLandscape.value = width > height && height <= 600
   const el = vsEl.value
+  // the bar above the game is not scaled
+  const room = height - (topBar.value?.$el.getBoundingClientRect().height ?? 0)
   // offsetWidth and offsetHeight are the size before zooming
   const fit =
     el && width > height && height > 600
-      ? Math.min(Math.max(Math.min(height / el.offsetHeight, width / el.offsetWidth), 1), MAX_ZOOM)
+      ? Math.min(Math.max(Math.min(room / el.offsetHeight, width / el.offsetWidth), 1), MAX_ZOOM)
       : 1
   const setIndex = store.game?.setIndex
   if (fit < zoom.value || resized || setIndex !== zoomedSet) zoom.value = fit
@@ -319,118 +324,123 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="view" ref="vsEl" class="vs" :class="{ landscape: isLandscape }" :style="{ zoom }">
-    <div class="top-row">
-      <SetStrip class="strip" :set-index="store.game!.setIndex" />
-      <div class="top-buttons">
-        <CButton color="primary" class="top-btn" @click="showScores = true">
-          <CIcon :icon="cilList" class="me-1" />{{ $t('message.vs.scores') }}
-        </CButton>
-        <CButton color="primary" class="top-btn quit-btn" @click="showQuit = true">
-          <CIcon :icon="cilExitToApp" class="me-1" />{{ $t('message.vs.quit') }}
-        </CButton>
-      </div>
-    </div>
-    <Opponents class="area-opponents" :players="view.players" :actor="turn" />
-    <TableArea
-      class="area-table"
-      :table="table"
-      :players="view.players.map(({ name }) => name)"
-      :targets="targets"
-      :choosing="choosing"
-      :preview="preview"
-      :discard-top="view.discardTop"
-      :draw-count="view.drawPileCount"
-      :discard-offered="myPhase === 'buying'"
-      :discard-active="canDiscard"
-      :draw-active="myPhase === 'draw'"
-      @series="tapSeries"
-      @draw-pile="tapDrawPile"
-      @discard-pile="tapDiscardPile"
-    />
-    <div class="area-status">
-      <div class="status"><SuitText :text="status" /></div>
-      <div v-if="store.error" class="error">{{ $t(`message.vs.reason.${store.error}`) }}</div>
-    </div>
-    <Hand
-      class="area-hand"
-      :cards="hand"
-      :selected="selected"
-      :hidden="
-        swap ? [swap.cardId] : (options?.[previewIndex].flatMap(({ cardIds }) => cardIds) ?? [])
-      "
-      :fresh="fresh"
-      :is-turn="turn === 0"
-      @select="select"
-      @reorder="reorder"
-    />
-    <InstructionBar class="area-actions" :text="instruction">
-      <template v-if="myPhase === 'buying'">
-        <CButton color="secondary" size="sm" @click="send({ type: 'pass' })">
-          {{ $t('message.vs.pass') }}
-        </CButton>
-        <CButton color="primary" size="sm" @click="send({ type: 'buy' })">
-          {{ $t('message.vs.buy') }}
-        </CButton>
-      </template>
-      <template v-else-if="options">
-        <div v-if="options.length > 1" class="option-nav">
-          <button type="button" class="nav-btn" @click="stepPreview(-1)">‹</button>
-          <span>{{ previewIndex + 1 }}/{{ options.length }}</span>
-          <button type="button" class="nav-btn" @click="stepPreview(1)">›</button>
-        </div>
-        <CButton color="secondary" size="sm" @click="cancelLayDown">
-          {{ $t('message.vs.cancel') }}
-        </CButton>
-        <CButton
-          color="success"
-          size="sm"
-          @click="send({ type: 'layDown', groups: options[previewIndex] })"
-        >
-          {{ $t('message.vs.confirm') }}
-        </CButton>
-      </template>
-      <template v-else-if="swap || choosing !== null">
-        <Card v-if="swap" :key="swap.joker.id" :code="swap.joker.code" height="52px" />
-        <CButton
-          v-for="{ end, label } in jokerEnds"
-          :key="end"
-          color="primary"
-          size="sm"
-          @click="place(choosing!, end)"
-        >
-          {{ label }}
-        </CButton>
-        <CButton v-if="!swap" color="secondary" size="sm" @click="choosing = null">
-          {{ $t('message.vs.cancel') }}
-        </CButton>
-      </template>
-      <CButton v-else-if="layDowns.length" color="success" size="sm" @click="startLayDown">
-        {{ $t('message.vs.layDown') }}
+  <div v-if="view" class="vs-screen" :class="{ landscape: isLandscape }">
+    <TopBar ref="topBar">
+      <CButton color="primary" @click="showScores = true">
+        <CIcon :icon="cilList" class="me-1" />{{ $t('message.vs.scores') }}
       </CButton>
-    </InstructionBar>
-    <ScoreDrawer
-      :open="showScores"
-      :players="view.players"
-      :dealer="store.game!.dealer"
-      :set-index="store.game!.setIndex"
-      :in-progress="inProgress"
-      @close="showScores = false"
-    />
-    <SetResults v-if="!inProgress" @quit="showQuit = true" />
-    <CModal alignment="center" :visible="showQuit" @close="showQuit = false">
-      <CModalHeader>
-        <CModalTitle>{{ $t('message.vs.quitConfirm') }}</CModalTitle>
-      </CModalHeader>
-      <CModalFooter>
-        <CButton color="secondary" @click="showQuit = false">{{ $t('message.cancel') }}</CButton>
-        <CButton color="danger" @click="store.quit()">{{ $t('message.vs.quit') }}</CButton>
-      </CModalFooter>
-    </CModal>
+      <InstructionsWrapper />
+      <CButton color="primary" class="quit-btn" @click="showQuit = true">
+        <CIcon :icon="cilExitToApp" class="me-1" />{{ $t('message.vs.quit') }}
+      </CButton>
+    </TopBar>
+    <div ref="vsEl" class="vs" :class="{ landscape: isLandscape }" :style="{ zoom }">
+      <SetStrip class="strip" :set-index="store.game!.setIndex" />
+      <Opponents class="area-opponents" :players="view.players" :actor="turn" />
+      <TableArea
+        class="area-table"
+        :table="table"
+        :players="view.players.map(({ name }) => name)"
+        :targets="targets"
+        :choosing="choosing"
+        :preview="preview"
+        :discard-top="view.discardTop"
+        :draw-count="view.drawPileCount"
+        :discard-offered="myPhase === 'buying'"
+        :discard-active="canDiscard"
+        :draw-active="myPhase === 'draw'"
+        @series="tapSeries"
+        @draw-pile="tapDrawPile"
+        @discard-pile="tapDiscardPile"
+      />
+      <div class="area-status">
+        <div class="status"><SuitText :text="status" /></div>
+        <div v-if="store.error" class="error">{{ $t(`message.vs.reason.${store.error}`) }}</div>
+      </div>
+      <Hand
+        class="area-hand"
+        :cards="hand"
+        :selected="selected"
+        :hidden="
+          swap ? [swap.cardId] : (options?.[previewIndex].flatMap(({ cardIds }) => cardIds) ?? [])
+        "
+        :fresh="fresh"
+        :is-turn="turn === 0"
+        @select="select"
+        @reorder="reorder"
+      />
+      <InstructionBar class="area-actions" :text="instruction">
+        <template v-if="myPhase === 'buying'">
+          <CButton color="secondary" size="sm" @click="send({ type: 'pass' })">
+            {{ $t('message.vs.pass') }}
+          </CButton>
+          <CButton color="primary" size="sm" @click="send({ type: 'buy' })">
+            {{ $t('message.vs.buy') }}
+          </CButton>
+        </template>
+        <template v-else-if="options">
+          <div v-if="options.length > 1" class="option-nav">
+            <button type="button" class="nav-btn" @click="stepPreview(-1)">‹</button>
+            <span>{{ previewIndex + 1 }}/{{ options.length }}</span>
+            <button type="button" class="nav-btn" @click="stepPreview(1)">›</button>
+          </div>
+          <CButton color="secondary" size="sm" @click="cancelLayDown">
+            {{ $t('message.vs.cancel') }}
+          </CButton>
+          <CButton
+            color="success"
+            size="sm"
+            @click="send({ type: 'layDown', groups: options[previewIndex] })"
+          >
+            {{ $t('message.vs.confirm') }}
+          </CButton>
+        </template>
+        <template v-else-if="swap || choosing !== null">
+          <Card v-if="swap" :key="swap.joker.id" :code="swap.joker.code" height="52px" />
+          <CButton
+            v-for="{ end, label } in jokerEnds"
+            :key="end"
+            color="primary"
+            size="sm"
+            @click="place(choosing!, end)"
+          >
+            {{ label }}
+          </CButton>
+          <CButton v-if="!swap" color="secondary" size="sm" @click="choosing = null">
+            {{ $t('message.vs.cancel') }}
+          </CButton>
+        </template>
+        <CButton v-else-if="layDowns.length" color="success" size="sm" @click="startLayDown">
+          {{ $t('message.vs.layDown') }}
+        </CButton>
+      </InstructionBar>
+      <ScoreDrawer
+        :open="showScores"
+        :players="view.players"
+        :dealer="store.game!.dealer"
+        :set-index="store.game!.setIndex"
+        :in-progress="inProgress"
+        @close="showScores = false"
+      />
+      <SetResults v-if="!inProgress" @quit="showQuit = true" />
+      <CModal alignment="center" :visible="showQuit" @close="showQuit = false">
+        <CModalHeader>
+          <CModalTitle>{{ $t('message.vs.quitConfirm') }}</CModalTitle>
+        </CModalHeader>
+        <CModalFooter>
+          <CButton color="secondary" @click="showQuit = false">{{ $t('message.cancel') }}</CButton>
+          <CButton color="danger" @click="store.quit()">{{ $t('message.vs.quit') }}</CButton>
+        </CModalFooter>
+      </CModal>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* the game starts right below the bar, as every pixel counts here */
+.vs-screen :deep(.top-bar) {
+  margin-bottom: 0;
+}
 .vs {
   position: relative;
   max-width: 420px;
@@ -442,30 +452,8 @@ onUnmounted(() => {
   background: #3298dc;
   user-select: none;
 }
-.top-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-}
 .strip {
-  flex: 1;
-}
-/* Same as the score tracker's header buttons (Start.vue .top-bar). */
-.top-btn {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.5rem;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.top-btn :deep(.icon) {
-  width: 14px;
-  height: 14px;
-}
-.top-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  margin-bottom: 6px;
 }
 .area-actions :deep(.buy-bar) {
   flex-wrap: wrap;
@@ -504,9 +492,20 @@ onUnmounted(() => {
 }
 
 /* landscape: table left, info right, hand along the bottom */
-.vs.landscape {
-  max-width: 932px;
+.vs-screen.landscape {
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
+}
+.vs-screen.landscape :deep(.top-bar) {
+  min-height: 0;
+  padding-block: 3px;
+}
+.vs.landscape {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 932px;
   max-height: 430px;
   box-sizing: border-box;
   padding: 4px 8px;
@@ -521,17 +520,9 @@ onUnmounted(() => {
     'actions actions';
   column-gap: 8px;
 }
-.landscape .top-row {
+.landscape .strip {
   grid-area: header;
   margin-bottom: 2px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.landscape .top-buttons {
-  flex-direction: row;
-}
-.landscape .strip {
-  flex: 1 1 100%;
   flex-wrap: nowrap;
   gap: 2px;
 }

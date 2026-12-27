@@ -6,14 +6,18 @@ The screen where the user plays UBB against the computer players: the table, the
 ## Requirements
 
 ### Requirement: Game takes over the screen
-While a vs computer game exists and an allow-listed account is signed in, the app SHALL show only the vs computer screen, without the app header. The game SHALL be kept in the browser's local storage, with the hand's sort mode and custom order, and SHALL be shown again after a reload until it is quit or ends. Computer moves SHALL resume after a reload.
+While a vs computer game exists and an allow-listed account is signed in, the app SHALL show only the vs computer screen, with its own buttons in the top bar. The game SHALL be kept in the browser's local storage, with the hand's sort mode and custom order, and SHALL be shown again after a reload until it is quit or ends. Computer moves SHALL resume after a reload.
 
 #### Scenario: Reload mid-game
 - **WHEN** the user reloads during a vs computer game
 - **THEN** the same game is shown and play continues from where it was
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed) with Scores and Quit game buttons; one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons at its right, looking the same as the start screen's header, in the teal of the table; the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+
+#### Scenario: Read the rules during a game
+- **WHEN** the user taps Instructions during a game, also on a computer player's turn
+- **THEN** the rules open over the game, and closing them returns to it
 
 #### Scenario: Status line
 - **WHEN** Finn discards the K♦
@@ -102,11 +106,11 @@ When the engine rejects the user's move, the screen SHALL show the reason until 
 - **THEN** the reason is shown in the user's language
 
 ### Requirement: Scores and results
-The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, and Play again to start a new game with the same name and player count.
+The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game, Instructions and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, Instructions, and Play again to start a new game with the same name and player count.
 
 #### Scenario: Game over
 - **WHEN** the seventh set ends
-- **THEN** the winner is announced with Back and Play again
+- **THEN** the winner is announced with Back, Instructions and Play again
 
 ### Requirement: Quitting
 Quit game SHALL ask "Quit this game?" before ending the game; ending it SHALL return to the setup.
@@ -123,11 +127,11 @@ The layout SHALL switch to landscape (table on the left, info on the right, hand
 - **THEN** the landscape layout is shown
 
 ### Requirement: Desktop scaling
-When the window is wider than tall and more than 600 px high, the whole game SHALL be scaled up to fit the window's height (and width), at most 2×, never below 1×. The scale SHALL follow the window and the game's own height, so the hand stays in view as the table fills. Within a set the scale SHALL only shrink as the game grows; it SHALL grow again only when the window is resized or a new set starts, so it cannot flicker between two sizes.
+When the window is wider than tall and more than 600 px high, the whole game below the top bar SHALL be scaled up to fit the height left by the bar (and the window's width), at most 2×, never below 1×. The scale SHALL follow the window and the game's own height, so the hand stays in view as the table fills. Within a set the scale SHALL only shrink as the game grows; it SHALL grow again only when the window is resized or a new set starts, so it cannot flicker between two sizes.
 
 #### Scenario: Large desktop window
 - **WHEN** the game is shown in a 1500×860 window with an empty table
-- **THEN** it is scaled up so it fills the window's height
+- **THEN** it is scaled up so it fills the window's height below the top bar
 
 #### Scenario: No flicker
 - **WHEN** a row of series wraps at one scale and fits at the smaller one
