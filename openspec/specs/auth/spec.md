@@ -1,7 +1,7 @@
 # auth Specification
 
 ## Purpose
-Gates the app behind a Google sign-in through Firebase Auth, and limits the vs computer mode to one allow-listed account.
+Gates the app behind a Google sign-in through Firebase Auth, and limits the vs computer mode to allow-listed accounts.
 
 ## Requirements
 
@@ -30,11 +30,11 @@ The app SHALL offer a Log out button in the header to a signed-in user. Logging 
 - **WHEN** the user taps Log out
 - **THEN** the user is signed out, the score tracker's players are reset and the login button is shown again
 
-### Requirement: Vs computer is limited to one account
-The app SHALL offer the vs computer mode only when the signed-in user's email equals the allow-listed address (`VS_COMPUTER_EMAIL` in `Start.vue`). A saved vs computer game SHALL only be shown to that account.
+### Requirement: Vs computer is limited to allow-listed accounts
+The app SHALL offer the vs computer mode only when the signed-in user's email, ignoring letter case, is on the allow-list. The list SHALL hold SHA-256 hashes of the addresses, never the addresses themselves (`VS_COMPUTER_EMAIL_HASHES` in `vsComputerAccess.ts`), because the repository and the site are public. A saved vs computer game SHALL only be shown to an allow-listed account.
 
 #### Scenario: Allow-listed account
-- **WHEN** the allow-listed account is signed in
+- **WHEN** an allow-listed account is signed in
 - **THEN** the game type choice includes "Play vs computer"
 
 #### Scenario: Any other account
