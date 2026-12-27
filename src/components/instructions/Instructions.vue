@@ -52,6 +52,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
           {{ $t('message.or') }}
           <StraightH6toH0 />
         </div>
+        <div>{{ $t('message.aceHighOrLow') }}</div>
       </li>
     </ul>
     <hr />
@@ -190,6 +191,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
         {{ $t('message.setsArePlayedThus3') }}<b>{{ $t('message.setsArePlayedThus3_1') }}</b
         >{{ $t('message.setsArePlayedThus3_2') }}
       </li>
+      <li>{{ $t('message.layDownDetails') }}</li>
       <li>{{ $t('message.addingToSeries') }}</li>
       <li>{{ $t('message.setsArePlayedThus4') }}</li>
       <li>{{ $t('message.setsArePlayedThus5') }}</li>
@@ -204,6 +206,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
       >{{ $t('message.buying2_3') }}
     </p>
     <p>{{ $t('message.buying3') }}</p>
+    <p>{{ $t('message.buying4') }}</p>
     <hr />
     <a id="jokers" />
     <h5>{{ $t('message.jokers') }}</h5>
@@ -223,6 +226,7 @@ import CellWithIcons from '@/components/boards/CellWithIcons.vue'
       </div>
     </div>
     {{ $t('message.jokers2') }}
+    <p>{{ $t('message.jokers3') }}</p>
     <hr />
     <a id="points" />
     <h5>{{ $t('message.counting') }}</h5>

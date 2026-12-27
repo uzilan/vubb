@@ -46,6 +46,8 @@ export const inter = createI18n({
         or: 'or',
         straight: 'Straights',
         fourOrMore: 'four or more cards with the same suit in rank order, e.g.',
+        aceHighOrLow:
+          'An ace can be high (J-Q-K-A) or low (A-2-3-4), but a straight never wraps around: Q-K-A-2 is not allowed.',
         ubbIsPlayedInSevenSeries:
           'UBB is played in seven sets. In each set, one must build different series',
         set: 'Set',
@@ -76,6 +78,8 @@ export const inter = createI18n({
           'The player may now, if they can and desire to, lay down the required combination of trios and straights on the table in front of them (so called ',
         setsArePlayedThus3_1: "playing one's cards",
         setsArePlayedThus3_2: ').',
+        layDownDetails:
+          'Each series may be longer than the minimum. The series may repeat each other: two trios of the same rank, or two straights in the same suit, even when one continues the other (3-6♥ and 7-10♥). A player lays down only once per set.',
         addingToSeries:
           "Once a player has played their cards, they may also add cards to any series on the table, both their own and other players'.",
         setsArePlayedThus4:
@@ -90,9 +94,12 @@ export const inter = createI18n({
         buying2_2: 'buying back',
         buying2_3:
           " the card). One reason for doing so is if a player doesn't have a suitable card to discard. That player is, however, last in priority, and if another player wants to buy that card, they can get it instead.",
+        buying4: 'There is no limit to how many cards a player may buy.',
         buying3:
           'A player who has played their cards (that is laid down the required combination of trio and straights) may no longer buy any cards.',
         jokers1: 'Jokers can be used as replacements for any card in a series, e.g.',
+        jokers3:
+          'The card a joker stands for is fixed once it is played. In the middle of a straight the gap decides. At the end of a straight, e.g. 5♦ 6♦ 7♦ and a joker, the player says whether it stands for the 4♦ or the 8♦. In a trio it stands for that rank, and its suit does not matter.',
         jokers2:
           'A series can contain one joker at most. When a player has played their cards, they can replace a joker that another player had used in a straight if they have the corresponding card in their hand. That idle joker can then be added to any series, the same one or another, as long as that series does not already contain a joker.',
         counting1:
@@ -240,6 +247,8 @@ export const inter = createI18n({
         or: 'eller',
         straight: 'Stegar',
         fourOrMore: 'fyra eller flera kort med samma färg i ordningsföljd, t ex',
+        aceHighOrLow:
+          'Ett ess kan vara högt (knekt-dam-kung-ess) eller lågt (ess-2-3-4), men en stege får inte gå runt: dam-kung-ess-2 är inte tillåtet.',
         ubbIsPlayedInSevenSeries:
           'UBB spelas i sju omgångar. I varje omgång ska man bilda olika antal serier',
         set: 'Omgång',
@@ -270,6 +279,8 @@ export const inter = createI18n({
           'Spelaren får nu, om hen kan och vill, lägga ner den erfordrade kombination av trissar och stegar på bordet framför sig (man ',
         setsArePlayedThus3_1: 'lägger ner ',
         setsArePlayedThus3_2: 'korten).',
+        layDownDetails:
+          'Varje serie får vara längre än minimum. Serierna får upprepa varandra: två trissar av samma valör, eller två stegar i samma färg, även när den ena fortsätter den andra (3-6♥ och 7-10♥). En spelare lägger bara ner en gång per omgång.',
         addingToSeries:
           'När en spelare har lagt ner sina kort får hen även lägga till kort i alla serier på bordet, både sina egna och andra spelares.',
         setsArePlayedThus4:
@@ -284,9 +295,12 @@ export const inter = createI18n({
         buying2_2: 'köper tillbaka',
         buying2_3:
           ' kortet). Det kan man göra om man inte har något bra slängkort. Naturligtvis är man då sist i prioordningen, och om en annan spelare vill ha kortet får de köpa det före.',
+        buying4: 'Det finns ingen gräns för hur många kort en spelare får köpa.',
         buying3:
           'Spelare som har lagt ner korten (dvs spelade den erfordrade kombinationen av trissar och stegar) får inte längre köpa några kort.',
         jokers1: 'Jokrarna kan användas som ersättare för vilket kort som helst i en serie, t ex',
+        jokers3:
+          'Det kort som en joker ersätter ligger fast när jokern väl är spelad. Mitt i en stege avgör luckan. I änden av en stege, t ex 5♦ 6♦ 7♦ och en joker, säger spelaren om den är 4♦ eller 8♦. I en triss ersätter den den valören, och färgen spelar ingen roll.',
         jokers2:
           'En serie kan innehålla högst en joker. När en spelare lagt ner sina serier, kan hen byta ut en joker som en annan spelare använt i en stege om hen har motsvarande kort i handen. Den frigjorda jokern kan sedan läggas till i vilken serie som helst, samma eller en annan, så länge den serien inte redan innehåller en joker.',
         counting1:
