@@ -104,7 +104,8 @@ describe('VsComputer', () => {
   test('shows no instructions while a computer decides', () => {
     const { wrapper } = mountWith(gameIn(buying(2), 1))
 
-    expect(wrapper.find('.buy-bar').exists()).toBe(false)
+    expect(wrapper.find('.buy-bar').classes()).toContain('hidden')
+    expect(wrapper.find('.buy-bar').text()).toBe('')
     expect(wrapper.find('.discard-pile').classes()).not.toContain('offered')
   })
 

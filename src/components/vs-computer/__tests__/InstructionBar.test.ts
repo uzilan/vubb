@@ -20,10 +20,10 @@ describe('InstructionBar', () => {
     expect(wrapper.findAll('.red').map((red) => red.text())).toEqual(['♥', '♦'])
   })
 
-  test('is empty without a text', () => {
+  test('is hidden but keeps its space without a text', () => {
     const wrapper = mount(InstructionBar, { props: { text: '' }, slots })
 
-    expect(wrapper.find('.buy-bar').exists()).toBe(false)
+    expect(wrapper.find('.buy-bar').classes()).toContain('hidden')
     expect(wrapper.find('button').exists()).toBe(false)
   })
 })

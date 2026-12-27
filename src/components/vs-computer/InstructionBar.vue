@@ -2,16 +2,17 @@
 import SuitText from './SuitText.vue'
 
 defineProps<{
-  /** Nothing is shown without a text. */
+  /** Nothing is shown without a text, but the space is kept. */
   text: string
 }>()
 </script>
 
 <template>
   <div class="instructions">
-    <div v-if="text" class="buy-bar">
+    <!-- kept, but hidden, without a text, so the game below does not jump -->
+    <div class="buy-bar" :class="{ hidden: !text }">
       <b><SuitText :text="text" /></b>
-      <div class="bar-buttons">
+      <div v-if="text" class="bar-buttons">
         <slot />
       </div>
     </div>
@@ -33,6 +34,11 @@ defineProps<{
   border: 2px solid #f0ad4e;
   border-radius: 8px;
   padding: 6px 10px;
+  /* as high with a line of text as with the buttons */
+  min-height: 47px;
+}
+.buy-bar.hidden {
+  visibility: hidden;
 }
 .bar-buttons {
   display: flex;
