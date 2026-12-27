@@ -61,6 +61,7 @@ describe('TableArea', () => {
     expect(row.find('.owner').text()).toBe('You')
     expect(row.findAll('img')).toHaveLength(2)
     expect(row.text()).toContain('🃏 = 7♦')
+    expect(row.find('.joker-note .red').text()).toBe('♦')
   })
 
   test('emits taps on series and piles', async () => {

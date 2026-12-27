@@ -4,6 +4,7 @@ import Card from '@/components/instructions/Card.vue'
 import type { Card as PlayingCard } from '@/game/cards'
 import type { Series } from '@/game/series'
 import { rankSuitLabel } from './cardLabel'
+import SuitText from './SuitText.vue'
 
 const props = defineProps<{
   table: Series[]
@@ -65,8 +66,8 @@ watch(
               <Card v-for="card in series.cards" :key="card.id" :code="card.code" height="44px" />
             </div>
             <span v-if="series.kind === 'straight' && series.joker" class="joker-note"
-              >🃏 = {{ rankSuitLabel(series.joker.rank, series.joker.suit) }}</span
-            >
+              >🃏 = <SuitText :text="rankSuitLabel(series.joker.rank, series.joker.suit)"
+            /></span>
           </div>
         </div>
       </div>
@@ -78,8 +79,8 @@ watch(
               <Card v-for="card in group.cards" :key="card.id" :code="card.code" height="44px" />
             </div>
             <span v-if="group.jokerLabel" class="joker-note joker-strong"
-              >🃏 = {{ group.jokerLabel }}</span
-            >
+              >🃏 = <SuitText :text="group.jokerLabel"
+            /></span>
           </div>
         </div>
       </div>
@@ -171,6 +172,12 @@ watch(
 .joker-note {
   font-size: 11px;
   color: rgba(255, 255, 255, 0.9);
+}
+.joker-note :deep(.red) {
+  /* a light halo keeps the red readable on the felt */
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff;
 }
 .series.choosing .joker-note {
   color: #000;
