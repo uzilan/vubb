@@ -89,17 +89,16 @@
     <CContainer fluid>
       <CRow>
         <CCol xs="12" lg="6">
-          <div class="stat-card">
-            <h4>{{ $t('message.calendarOverview') }}</h4>
+          <div class="stat-card" data-test="calendar">
+            <div class="set-masters-header">
+              <h4>{{ $t('message.calendarOverview') }}</h4>
+              <CFormSelect v-model="selectedYear" style="width: 120px">
+                <option value="all">{{ $t('message.allYears') }}</option>
+                <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
+              </CFormSelect>
+            </div>
             <div class="chart-wrapper">
-              <CChart
-                type="bar"
-                :options="vBarOptions"
-                :data="{
-                  labels: stats?.calendar().map((entry) => entry.name),
-                  datasets: [{ data: stats?.calendar().map((entry) => entry.value) ?? [], backgroundColor: chartColor }]
-                }"
-              />
+              <CChart type="bar" :options="vBarOptions" :data="calendarData" />
             </div>
           </div>
         </CCol>
@@ -111,7 +110,7 @@
                 type="bar"
                 :options="vBarOptions"
                 :data="{
-                  labels: stats?.weekdays().map((entry) => entry.name),
+                  labels: stats?.weekdays().map((entry) => `${entry.name} (${entry.value})`),
                   datasets: [{ data: stats?.weekdays().map((entry) => entry.value) ?? [], backgroundColor: chartColor }]
                 }"
               />
@@ -125,6 +124,7 @@
 
 <script setup lang="ts">
 import { Stats, type NameAndValue } from '@/components/stats/Stats'
+import { DateTime } from 'luxon'
 import { ref, computed } from 'vue'
 import { CCol, CContainer, CRow } from '@coreui/vue/dist/esm/components/grid'
 import { CChart } from '@coreui/vue-chartjs'
@@ -137,9 +137,12 @@ const stats = gamesStore.games ? new Stats(gamesStore.games) : undefined
 
 const chartColor = 'rgba(50, 152, 220, 0.7)'
 
+// CChart forces its own tooltip on, so keep the tooltip from reacting to any events
+const noTooltip = { events: [] }
+
 const hBarOptions = {
   indexAxis: 'y' as const,
-  plugins: { legend: { display: false } },
+  plugins: { legend: { display: false }, tooltip: noTooltip },
   scales: {
     x: { beginAtZero: true },
     y: { ticks: { autoSkip: false } }
@@ -153,7 +156,7 @@ const hBarOptionsFixed = {
 
 const vBarOptions = {
   maintainAspectRatio: false,
-  plugins: { legend: { display: false } }
+  plugins: { legend: { display: false }, tooltip: noTooltip }
 }
 
 const toChartData = (items: NameAndValue[] | undefined) => ({
@@ -190,6 +193,27 @@ const setLabels = ['oo', 'o-', '--', 'ooo', 'oo-', 'o--', '---']
 const selectedSet = ref<SetKey>('ss')
 
 const setLeagueData = (key: SetKey) => toChartData(stats?.setLeagues()[key])
+
+const months = stats?.calendar() ?? []
+const years = [...new Set(months.map((month) => month.name.slice(0, 4)))].reverse()
+const selectedYear = ref<string>(years[0] ?? 'all')
+const calendarData = computed(() => {
+  const monthsOf = (year: string) => months.filter((month) => month.name.startsWith(year))
+  const shown =
+    selectedYear.value === 'all'
+      ? [...years].reverse().map((year) => ({
+          name: year,
+          value: monthsOf(year).reduce((sum, month) => sum + month.value, 0)
+        }))
+      : monthsOf(selectedYear.value).map((month) => ({
+          name: DateTime.fromISO(month.name).toFormat('LLL'),
+          value: month.value
+        }))
+  return {
+    labels: shown.map((entry) => `${entry.name} (${entry.value})`),
+    datasets: [{ data: shown.map((entry) => entry.value), backgroundColor: chartColor }]
+  }
+})
 </script>
 
 <style scoped>

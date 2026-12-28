@@ -27,7 +27,15 @@ The Statistics tab SHALL show Average Score for players with at least 5 games, w
 - **THEN** the chart shows the 5 highest results in the fourth set
 
 ### Requirement: Calendar and weekday overviews
-The Statistics tab SHALL show vertical bar charts of the number of games per month (Calendar Overview) and per weekday (Weekday Overview).
+The Statistics tab SHALL show vertical bar charts of the number of games per month (Calendar Overview) and per weekday (Weekday Overview), with the count in each label. The Calendar Overview SHALL be filtered by year (defaulting to the latest year, with an "All years" option), with months labelled by short name. "All years" SHALL show one bar per year with that year's total.
+
+#### Scenario: Calendar for a year
+- **WHEN** the user picks a year in the Calendar Overview
+- **THEN** the chart shows only the months of that year that have games
+
+#### Scenario: Calendar for all years
+- **WHEN** the user picks "All years" in the Calendar Overview
+- **THEN** the chart shows the total number of games for each year, oldest first
 
 #### Scenario: Weekday overview
 - **WHEN** the Statistics tab is shown

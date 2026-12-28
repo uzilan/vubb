@@ -88,9 +88,13 @@ const setAverages = ref<number[]>()
 const setMaxes = ref<number[]>()
 const placements = ref<number[]>()
 
+// CChart forces its own tooltip on, so keep the tooltip from reacting to any events
+const noTooltip = { events: [] }
+
 const doughnutOptions = {
   plugins: {
-    legend: { display: true, position: 'right' as const }
+    legend: { display: true, position: 'right' as const },
+    tooltip: noTooltip
   }
 }
 
@@ -117,7 +121,7 @@ const pieLabelsPlugin = {
 }
 
 const radarOptions = {
-  plugins: { legend: { display: true } },
+  plugins: { legend: { display: true }, tooltip: noTooltip },
   scales: { r: { beginAtZero: true } }
 }
 
