@@ -66,14 +66,13 @@ describe('Hand', () => {
     const wrapper = mountHand({ hidden: [11] })
 
     expect(wrapper.findAll('.hand-card')).toHaveLength(2)
-    expect(wrapper.text()).toContain('Your hand (2)')
-    expect(wrapper.text()).not.toContain('your turn')
+    expect(wrapper.text()).not.toContain('Your turn')
   })
 
   test('shows when it is your turn', () => {
     const wrapper = mountHand({ isTurn: true })
 
-    expect(wrapper.text()).toContain('Your hand (3) · your turn')
+    expect(wrapper.text()).toContain('Your turn')
     expect(wrapper.find('.is-current').exists()).toBe(true)
   })
 
@@ -150,27 +149,35 @@ describe('Hand', () => {
     expect(wrapper.emitted('select')).toBeUndefined()
   })
 
-  test('sort cycles suit and rank without a custom order', async () => {
-    const store = useVsComputerStore()
-    const button = mountHand().get('button')
+  const labels = (wrapper: Wrapper) => wrapper.findAll('.sort label').map((label) => label.text())
+  const checked = (wrapper: Wrapper) =>
+    wrapper
+      .findAll<HTMLInputElement>('.sort input')
+      .filter(({ element }) => element.checked)
+      .map(({ element }) => element.value)
 
-    expect(button.text()).toBe('By suit')
-    await button.trigger('click')
+  test('sorts by suit or rank without a custom order', async () => {
+    const store = useVsComputerStore()
+    const wrapper = mountHand()
+
+    expect(labels(wrapper)).toEqual(['By suit', 'By rank'])
+    expect(checked(wrapper)).toEqual(['suit'])
+
+    await wrapper.get('.sort input[value="rank"]').setValue()
+
     expect(store.sortMode).toBe('rank')
-    expect(button.text()).toBe('By rank')
-    await button.trigger('click')
-    expect(store.sortMode).toBe('suit')
+    expect(checked(wrapper)).toEqual(['rank'])
   })
 
-  test('sort includes your own order once there is one', async () => {
+  test('offers your own order once there is one', async () => {
     const store = useVsComputerStore()
     store.setCustomOrder([12, 11, 10])
-    store.setSort('rank')
-    const button = mountHand().get('button')
+    const wrapper = mountHand()
 
-    await button.trigger('click')
+    expect(labels(wrapper)).toEqual(['By suit', 'By rank', 'Your order'])
+
+    await wrapper.get('.sort input[value="custom"]').setValue()
 
     expect(store.sortMode).toBe('custom')
-    expect(button.text()).toBe('Your order')
   })
 })

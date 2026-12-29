@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand, centered, below a line, as wide as the table in portrait, with "Your turn" on their turn and radio buttons for sorting; and the instruction bar, its text and buttons centered.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn
@@ -75,11 +75,11 @@ In the user's draw phase, the draw pile and the discard pile SHALL be highlighte
 - **THEN** the user gets the discard and one extra card
 
 ### Requirement: Hand
-Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. The sort button SHALL cycle by suit, by rank, and the user's own order once they have dragged. By rank, aces SHALL go after kings, and jokers last. New cards SHALL go last in the user's own order.
+Tapping a card SHALL select it; tapping it again or another card SHALL change the selection. Dragging a card more than 8 px SHALL reorder the hand. Radio buttons above the hand SHALL sort it by suit, by rank, or in the user's own order, which is offered once they have dragged. By rank, aces SHALL go after kings, and jokers last. New cards SHALL go last in the user's own order.
 
 #### Scenario: Drag a card
 - **WHEN** the user drags a card to another place in the hand
-- **THEN** the hand keeps that order and the sort button shows "Your order"
+- **THEN** the hand keeps that order and "Your order" is chosen among the radio buttons
 
 ### Requirement: New cards are marked
 The cards of the latest pickup (a drawn card, a card taken from the discard pile, or a bought card with its extra card) SHALL be outlined until the next pickup or until the user gives a card away. Nothing SHALL be outlined after a new deal.

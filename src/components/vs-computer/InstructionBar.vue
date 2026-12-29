@@ -26,7 +26,7 @@ defineProps<{
 .buy-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
   width: 100%;
   box-sizing: border-box;
@@ -49,6 +49,9 @@ defineProps<{
 .bar-buttons {
   display: flex;
   flex-shrink: 0;
-  margin-left: auto;
+}
+/* no gap for buttons that are not there, so the text is centered */
+.bar-buttons:not(:has(*)) {
+  display: none;
 }
 </style>

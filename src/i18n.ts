@@ -149,8 +149,8 @@ export const inter = createI18n({
         cancel: 'Cancel',
 
         vs: {
-          yourHand: 'Your hand ({n})',
-          yourTurn: 'your turn',
+          yourTurn: 'Your turn',
+          sort: 'Sort the hand',
           sortSuit: 'By suit',
           sortRank: 'By rank',
           sortCustom: 'Your order',
@@ -352,8 +352,8 @@ export const inter = createI18n({
         cancel: 'Avbryt',
 
         vs: {
-          yourHand: 'Din hand ({n})',
-          yourTurn: 'din tur',
+          yourTurn: 'Din tur',
+          sort: 'Sortera handen',
           sortSuit: 'Efter färg',
           sortRank: 'Efter valör',
           sortCustom: 'Din ordning',

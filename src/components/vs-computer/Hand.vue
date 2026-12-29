@@ -30,10 +30,10 @@ const sortLabels: Record<SortMode, string> = {
   custom: 'message.vs.sortCustom'
 }
 
-function cycleSort() {
-  const modes: SortMode[] = store.customOrder.length ? ['suit', 'rank', 'custom'] : ['suit', 'rank']
-  store.setSort(modes[(modes.indexOf(store.sortMode) + 1) % modes.length])
-}
+/** The user's own order is there to choose once they have dragged a card. */
+const sortModes = computed<SortMode[]>(() =>
+  store.customOrder.length ? ['suit', 'rank', 'custom'] : ['suit', 'rank']
+)
 
 const handEl = ref<HTMLElement>()
 /** `order` is set once the pointer has moved far enough to count as a drag. */
@@ -98,13 +98,18 @@ function onUp() {
 <template>
   <div class="hand">
     <div class="hand-head" :class="{ 'is-current': isTurn }">
-      <span
-        >{{ $t('message.vs.yourHand', { n: dealt ?? visibleCards.length })
-        }}<b v-if="isTurn"> · {{ $t('message.vs.yourTurn') }}</b></span
-      >
-      <button type="button" class="sort" @click="cycleSort">
-        {{ $t(sortLabels[store.sortMode]) }}
-      </button>
+      <span v-if="isTurn">{{ $t('message.vs.yourTurn') }}</span>
+      <div class="sort" role="radiogroup" :aria-label="$t('message.vs.sort')">
+        <label v-for="mode in sortModes" :key="mode">
+          <input
+            type="radio"
+            name="sort"
+            :value="mode"
+            :checked="store.sortMode === mode"
+            @change="store.setSort(mode)"
+          />{{ $t(sortLabels[mode]) }}
+        </label>
+      </div>
     </div>
     <div
       ref="handEl"
@@ -133,34 +138,45 @@ function onUp() {
 </template>
 
 <style scoped>
-.hand {
-  width: fit-content;
-  max-width: 100%;
-}
 .hand-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   margin-top: 8px;
+  /* in line with the instruction bar below the cards */
+  padding: 2px 12px;
+  /* as high without the text, so the cards do not move */
+  min-height: 25px;
   font-weight: 600;
 }
 .hand-head.is-current {
   outline: 2px solid hsla(160, 100%, 37%, 1);
   background: hsla(160, 100%, 37%, 0.12);
   border-radius: 6px;
-  padding: 2px 6px;
 }
 .sort {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
   font-size: 12px;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  background: white;
-  padding: 0 6px;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.sort label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.sort input {
+  margin: 0;
+  accent-color: var(--cui-primary);
 }
 .hand-cards {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
   margin: 6px 0;
 }

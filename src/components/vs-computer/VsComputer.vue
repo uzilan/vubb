@@ -623,16 +623,26 @@ onUnmounted(() => {
 }
 .landscape .area-hand {
   grid-area: hand;
-  justify-self: start;
+  justify-self: center;
+  /* the cards scroll within the hand */
+  max-width: 100%;
 }
 .landscape .area-hand :deep(.hand-head) {
   margin-top: 2px;
 }
 .landscape .area-hand :deep(.hand-cards) {
   flex-wrap: nowrap;
+  justify-content: flex-start;
   overflow-x: auto;
   padding-top: 10px;
   margin: 0;
+}
+/* centers the cards, but from the left when they overflow, so all can be scrolled to */
+.landscape .area-hand :deep(.hand-card:first-child) {
+  margin-left: auto;
+}
+.landscape .area-hand :deep(.hand-card:last-child) {
+  margin-right: auto;
 }
 .landscape .area-actions {
   grid-area: actions;
