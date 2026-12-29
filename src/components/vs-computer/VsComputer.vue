@@ -586,6 +586,9 @@ onUnmounted(() => {
   flex-wrap: nowrap;
   gap: 2px;
 }
+.landscape .strip :deep(.set-chip) {
+  padding-inline: 2px;
+}
 .landscape .area-opponents {
   grid-area: opps;
   margin-bottom: 4px;

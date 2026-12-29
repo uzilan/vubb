@@ -31,27 +31,32 @@ defineProps<{
 .set-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 3px;
+  padding: 2px 4px;
   border: 0;
-  border-radius: 6px;
   background: transparent !important;
-  color: #444;
+  color: #000;
+  opacity: 0.6;
 }
+/* the stroke makes the thin icons bolder; it is in the icon's own units, 512 to its width */
 .set-chip :deep(.icon) {
-  width: 11px !important;
-  height: 11px !important;
+  width: 12px !important;
+  height: 12px !important;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 36;
+}
+.set-chip :deep(.icon + .icon) {
+  margin-left: 1px;
 }
 .set-chip.done {
-  opacity: 0.35;
+  opacity: 0.25;
 }
 .set-chip.current {
-  background: #fff3cd !important;
-  border: 2px solid #f0ad4e;
-  padding: 2px 5px;
-  color: #000;
+  opacity: 0.85;
 }
 .set-chip.current :deep(.icon) {
-  width: 20px !important;
-  height: 20px !important;
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 44;
 }
 </style>
