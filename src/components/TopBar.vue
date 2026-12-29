@@ -2,11 +2,10 @@
 import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
 </script>
 
-<!-- The bar of buttons at the top of every screen; `start` is its left side. -->
+<!-- The bar of buttons at the top of every screen. -->
 <template>
   <CHeader class="top-bar">
-    <slot name="start" />
-    <CHeaderNav class="ms-auto">
+    <CHeaderNav class="mx-auto">
       <slot />
     </CHeaderNav>
   </CHeader>
@@ -25,9 +24,9 @@ import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
 
 .top-bar :deep(.header-nav) {
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  flex-wrap: nowrap;
-  flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .top-bar :deep(.btn) {
@@ -38,18 +37,21 @@ import { CHeader, CHeaderNav } from '@coreui/vue/dist/esm/components/header'
   flex-shrink: 0;
 }
 
-.top-bar :deep(.btn-primary) {
-  --cui-btn-bg: var(--ubb-teal);
-  --cui-btn-border-color: var(--ubb-teal);
-  --cui-btn-hover-bg: var(--ubb-teal-dark);
-  --cui-btn-hover-border-color: var(--ubb-teal-dark);
-  --cui-btn-active-bg: var(--ubb-teal-dark);
-  --cui-btn-active-border-color: var(--ubb-teal-dark);
-  --cui-btn-focus-shadow-rgb: 31, 111, 120;
-}
-
 .top-bar :deep(.icon) {
   width: 14px !important;
   height: 14px !important;
+}
+
+/* phones: tighter, so the start screen's four buttons fit on one row where they can */
+@media (max-width: 430px) {
+  .top-bar {
+    padding-inline: 4px;
+  }
+  .top-bar :deep(.header-nav) {
+    gap: 4px;
+  }
+  .top-bar :deep(.btn) {
+    padding-inline: 0.35rem !important;
+  }
 }
 </style>

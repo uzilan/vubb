@@ -1,7 +1,8 @@
 <template>
   <CButton
-    v-if="authStore.user && playersStore.players.length"
+    v-if="authStore.user"
     color="primary"
+    :disabled="!playersStore.players.length"
     @click="showReset = true"
     class="reset-button"
     ><CIcon :icon="cilReload" class="me-1" />{{ $t('message.restart') }}

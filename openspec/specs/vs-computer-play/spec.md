@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons at its right, looking the same as the start screen's header, in the teal of the table; the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn

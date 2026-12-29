@@ -1,6 +1,6 @@
 <template>
   <TopBar v-if="!vsActive">
-    <template #start><ResetWrapper /></template>
+    <ResetWrapper />
     <Stats />
     <InstructionsWrapper />
     <Auth @logoutDone="playersStore.reset" />

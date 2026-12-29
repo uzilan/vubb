@@ -31,6 +31,27 @@ beforeEach(() => {
   usePlayersStore().players = [{ name: 'Alice', points: [], longerPoints: [] }]
 })
 
+describe('ResetWrapper button', () => {
+  test('is disabled until there is a game to restart', async () => {
+    const store = usePlayersStore()
+    store.players = []
+    const wrapper = mountWrapper()
+    const button = wrapper.get<HTMLButtonElement>('.reset-button')
+    expect(button.element.disabled).toBe(true)
+
+    store.players = [{ name: 'Alice', points: [], longerPoints: [] }]
+    await flushPromises()
+
+    expect(button.element.disabled).toBe(false)
+  })
+
+  test('is hidden when signed out', () => {
+    useAuthStore().user = null
+
+    expect(mountWrapper().find('.reset-button').exists()).toBe(false)
+  })
+})
+
 describe('ResetWrapper confirmation', () => {
   test('opens a confirmation with Cancel and Restart buttons', async () => {
     const wrapper = mountWrapper()

@@ -62,7 +62,11 @@ The Longer UBB board SHALL show a row per player with points fields for 13 sets 
 - **THEN** each player's sum shows the total of their Longer UBB points
 
 ### Requirement: Restart
-While a score tracker game exists, the header SHALL show a Restart button. It SHALL ask "Are you certain you want to restart?" with Cancel and Restart; Restart SHALL discard the players and points and return to the setup.
+The header SHALL show a signed-in user a Restart button, disabled until a score tracker game exists. It SHALL ask "Are you certain you want to restart?" with Cancel and Restart; Restart SHALL discard the players and points and return to the setup.
+
+#### Scenario: Nothing to restart
+- **WHEN** a signed-in user is on the setup, with no score tracker game
+- **THEN** the Restart button is shown but disabled
 
 #### Scenario: Confirm restart
 - **WHEN** the user taps Restart and confirms
