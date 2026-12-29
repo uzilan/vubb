@@ -45,7 +45,8 @@ const emit = defineEmits<{
   width: 480px;
   max-width: 100%;
   box-sizing: border-box;
-  background: white;
+  background: var(--vs-cream);
+  color: var(--vs-ink);
   box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
   transform: translateX(100%);
   transition: transform 0.2s ease;
@@ -64,13 +65,18 @@ const emit = defineEmits<{
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  /* up to the edges of the drawer */
+  margin: -10px -10px 8px;
+  padding: 10px;
+  background: var(--vs-navy);
+  color: #fff;
 }
 .close {
   font-size: 12px;
-  border: 1px solid #bbb;
+  border: 0;
   border-radius: 4px;
-  background: white;
-  padding: 0 6px;
+  background: var(--vs-gold);
+  color: var(--vs-ink);
+  padding: 3px 8px;
 }
 </style>

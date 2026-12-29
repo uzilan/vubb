@@ -31,14 +31,15 @@ defineProps<{
   width: 100%;
   box-sizing: border-box;
   /* like the boxes of the players who are not to act */
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--vs-navy);
+  color: #fff;
   border-radius: 6px;
   padding: 8px 12px;
   /* as high with a line of text as with the buttons */
   min-height: 47px;
 }
 .buy-bar :deep(.red) {
-  /* a light halo keeps the red readable on the blue */
+  /* a light halo keeps the red readable on the navy */
   text-shadow:
     0 0 2px #fff,
     0 0 2px #fff;

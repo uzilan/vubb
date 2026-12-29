@@ -421,7 +421,7 @@ onUnmounted(() => {
             {{ $t('message.vs.cancel') }}
           </CButton>
           <CButton
-            color="success"
+            color="primary"
             size="sm"
             @click="send({ type: 'layDown', groups: options[previewIndex] })"
           >
@@ -443,7 +443,7 @@ onUnmounted(() => {
             {{ $t('message.vs.cancel') }}
           </CButton>
         </template>
-        <CButton v-else-if="layDowns.length" color="success" size="sm" @click="startLayDown">
+        <CButton v-else-if="layDowns.length" color="primary" size="sm" @click="startLayDown">
           {{ $t('message.vs.layDown') }}
         </CButton>
       </InstructionBar>
@@ -470,7 +470,7 @@ onUnmounted(() => {
         </CModalHeader>
         <CModalFooter>
           <CButton color="secondary" @click="showQuit = false">{{ $t('message.cancel') }}</CButton>
-          <CButton color="danger" @click="store.quit()">{{ $t('message.vs.quit') }}</CButton>
+          <CButton color="primary" @click="store.quit()">{{ $t('message.vs.quit') }}</CButton>
         </CModalFooter>
       </CModal>
     </div>
@@ -481,6 +481,61 @@ onUnmounted(() => {
 /* the game starts right below the bar, as every pixel counts here */
 .vs-screen :deep(.top-bar) {
   margin-bottom: 0;
+  background-color: var(--vs-navy) !important;
+}
+.vs-screen :deep(.btn-primary) {
+  --cui-btn-color: var(--vs-ink);
+  --cui-btn-bg: var(--vs-gold);
+  --cui-btn-border-color: var(--vs-gold);
+  --cui-btn-hover-color: var(--vs-ink);
+  --cui-btn-hover-bg: #f0b54a;
+  --cui-btn-hover-border-color: #f0b54a;
+  --cui-btn-active-color: var(--vs-ink);
+  --cui-btn-active-bg: #c98a18;
+  --cui-btn-active-border-color: #c98a18;
+  --cui-btn-focus-shadow-rgb: 227, 158, 34;
+}
+/* the popups, also the instructions, which the start screen shows in its own colours */
+.vs-screen :deep(.modal-content) {
+  background: var(--vs-cream);
+  color: var(--vs-ink);
+}
+.vs-screen :deep(.modal-header) {
+  background: var(--vs-navy);
+  color: #fff;
+}
+.vs-screen :deep(.modal-header .btn-close) {
+  filter: invert(1);
+  opacity: 0.9;
+}
+.vs-screen :deep(:is(.modal-header, .modal-footer)) {
+  border: 0;
+}
+.vs-screen :deep(:is(.modal-footer, .results-buttons) .btn-secondary) {
+  --cui-btn-color: #fff;
+  --cui-btn-bg: var(--vs-navy);
+  --cui-btn-border-color: var(--vs-navy);
+  --cui-btn-hover-color: #fff;
+  --cui-btn-hover-bg: #00609f;
+  --cui-btn-hover-border-color: #00609f;
+  --cui-btn-active-color: #fff;
+  --cui-btn-active-bg: #003a68;
+  --cui-btn-active-border-color: #003a68;
+}
+.vs-screen :deep(.modal-body a) {
+  color: var(--vs-navy);
+}
+.vs-screen :deep(.modal-body :is(.example, .pile)) {
+  border-color: var(--vs-green);
+  background: #fff;
+}
+.vs-screen :deep(.modal-body hr) {
+  border-top-color: var(--vs-gold);
+  opacity: 1;
+}
+/* !important beats the instructions' own */
+.vs-screen :deep(.modal-body :is(table, thead, tbody, tr, th, td)) {
+  background-color: transparent !important;
 }
 .vs {
   position: relative;
@@ -516,6 +571,7 @@ onUnmounted(() => {
   border: 1px solid #bbb;
   border-radius: 6px;
   background: white;
+  color: var(--vs-ink);
   font-size: 16px;
   line-height: 1;
 }

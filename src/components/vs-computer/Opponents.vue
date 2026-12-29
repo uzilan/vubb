@@ -46,13 +46,14 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0]
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--vs-navy);
+  color: #fff;
   border-radius: 6px;
   padding: 4px 6px;
 }
 .opponent.is-current {
-  outline: 2px solid hsla(160, 100%, 37%, 1);
-  background: hsla(160, 100%, 37%, 0.12);
+  background: var(--vs-gold);
+  color: var(--vs-ink);
 }
 .mini-pile {
   height: 30px;
@@ -80,6 +81,6 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0]
 }
 .opp-count {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.65);
+  opacity: 0.8;
 }
 </style>

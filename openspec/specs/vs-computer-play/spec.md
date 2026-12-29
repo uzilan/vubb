@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; the latest actions, left-aligned, as many lines as there are players, the newest first and the older ones smaller and fainter (in landscape they scroll when there is no room for all); the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, laid out like the start screen's header; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; the latest actions, left-aligned, as many lines as there are players, the newest first and the older ones smaller and fainter (in landscape they scroll when there is no room for all); the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered. The background SHALL be the app's blue and the table green; the top bar, the instruction bar and the players' boxes navy; and the main buttons, the box of the player to act, and the outlines of the selected card and the piles that can be tapped gold. The popups (scores, instructions, quitting, results) SHALL use the same colours: cream, with a navy heading and gold and navy buttons.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn
@@ -90,7 +90,7 @@ The cards of the latest pickup (a drawn card, a card taken from the discard pile
 
 #### Scenario: Drawn card is marked
 - **WHEN** the user draws from the pile while the hand is sorted by suit
-- **THEN** the new card is outlined in orange wherever the sorting put it
+- **THEN** the new card is outlined in cream wherever the sorting put it
 
 #### Scenario: Only the latest pickup
 - **WHEN** the user bought a card earlier and now draws from the pile
@@ -129,7 +129,7 @@ The screen SHALL only offer moves the rules allow, so there are no messages abou
 - **THEN** nothing happens and no message is shown
 
 ### Requirement: Scores and results
-The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, and Play again to start a new game with the same name and player count.
+The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Next set and Quit game, in that order. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, and Play again to start a new game with the same name and player count.
 
 #### Scenario: Game over
 - **WHEN** the seventh set ends

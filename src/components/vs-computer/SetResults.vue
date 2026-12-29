@@ -52,11 +52,11 @@ const winners = computed(() => {
           </CButton>
         </template>
         <template v-else>
-          <CButton color="danger" size="sm" @click="emit('quit')">
-            {{ $t('message.vs.quit') }}
-          </CButton>
           <CButton color="primary" size="sm" @click="store.nextSet()">
             {{ $t('message.vs.nextSet') }}
+          </CButton>
+          <CButton color="secondary" size="sm" @click="emit('quit')">
+            {{ $t('message.vs.quit') }}
           </CButton>
         </template>
       </div>
@@ -82,9 +82,16 @@ const winners = computed(() => {
   box-sizing: border-box;
   padding: 10px;
   border-radius: 8px;
-  background: white;
-  color: #212529;
+  background: var(--vs-cream);
+  color: var(--vs-ink);
   text-align: center;
+}
+.winner {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--vs-navy);
+  color: #fff;
 }
 .results-buttons {
   display: flex;

@@ -150,7 +150,7 @@ function onUp() {
 }
 .sort input {
   margin: 0;
-  accent-color: var(--cui-primary);
+  accent-color: var(--vs-navy);
 }
 .hand-cards {
   display: flex;
@@ -175,14 +175,14 @@ function onUp() {
 }
 /* a new card stands out wherever sorting put it */
 .hand-card.fresh :deep(img) {
-  outline: 3px solid #f0ad4e;
+  outline: 3px solid var(--vs-cream);
   border-radius: 4px;
-  box-shadow: 0 0 8px #f0ad4e;
+  box-shadow: 0 0 8px 4px var(--vs-cream);
 }
 /* lifts the image, not the card, whose box is measured for the drop position */
 .hand-card.selected :deep(img) {
   transform: translateY(-10px);
-  outline: 2px solid hsla(160, 100%, 37%, 1);
+  outline: 3px solid var(--vs-gold);
   border-radius: 4px;
 }
 .hand-card.dragging {

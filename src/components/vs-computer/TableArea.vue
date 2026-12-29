@@ -106,7 +106,7 @@ watch(
 
 <style scoped>
 .table-area {
-  background: var(--ubb-teal);
+  background: var(--vs-green);
   border-radius: 8px;
   padding: 6px;
   min-height: 90px;
@@ -169,8 +169,8 @@ watch(
   cursor: pointer;
 }
 .series.choosing {
-  border-color: #f0ad4e;
-  background: #fff8e6;
+  border-color: var(--vs-gold);
+  background: var(--vs-cream);
 }
 .series-cards {
   display: flex;
@@ -213,12 +213,12 @@ watch(
   border: 2px solid transparent;
 }
 .pile.active {
-  border-color: hsla(160, 100%, 37%, 1);
+  border-color: var(--vs-gold);
   cursor: pointer;
 }
 .pile.offered {
-  border-color: #f0ad4e;
-  background: #fff8e6;
+  border-color: var(--vs-gold);
+  background: var(--vs-cream);
 }
 .pile.offered .pile-label {
   color: #000;

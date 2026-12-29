@@ -61,7 +61,7 @@ const cell = (scores: number[], set: number) =>
 /* !important beats the page's blue background on every table element (App.vue) */
 .score-table,
 .score-table :is(thead, tbody, tr, th, td) {
-  background-color: white !important;
+  background-color: var(--vs-cream) !important;
 }
 .score-table :is(th, td) {
   padding: 3px 4px;
@@ -72,7 +72,7 @@ const cell = (scores: number[], set: number) =>
   height: 10px !important;
 }
 .score-table :is(th, td).current-set {
-  background-color: #fff8e6 !important;
+  background-color: #f8d99b !important;
 }
 .score-table .name-col {
   text-align: left;
@@ -91,6 +91,6 @@ const cell = (scores: number[], set: number) =>
   font-weight: 600;
 }
 .leader {
-  color: hsla(160, 100%, 30%, 1);
+  color: var(--vs-green);
 }
 </style>

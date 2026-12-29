@@ -1,8 +1,12 @@
 @import './base.css';
 
 :root {
-  /* the vs computer table */
-  --ubb-teal: #1f6f78;
+  /* the vs computer game */
+  --vs-green: #1f6b57;
+  --vs-navy: #004d8a;
+  --vs-gold: #e39e22;
+  --vs-cream: #fff1d6;
+  --vs-ink: #0b2036;
 }
 
 
