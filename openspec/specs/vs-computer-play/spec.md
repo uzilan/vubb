@@ -50,14 +50,14 @@ The table SHALL show one row per player who has laid down, computer players firs
 - **THEN** Bo's series are shown in a row with a "Bo" tag in its top-right corner
 
 ### Requirement: Red suits
-Hearts and diamonds in texts SHALL be shown in red: in the instruction bar, in the status line (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
+Hearts and diamonds in texts SHALL be shown in red: in the instruction bar (with a light halo), in the status line (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
 
 #### Scenario: Buy question
 - **WHEN** the user is asked "Buy K♥?"
 - **THEN** the ♥ is red
 
 ### Requirement: Instruction bar
-The bar SHALL say what the user can do now: draw, the buy question with Pass and Buy, select a card to discard, tap the discard pile, add to a series or discard, confirm a lay-down, choose a joker end, or pick a series for a freed joker. On computer turns it SHALL be hidden but keep its space, so nothing below moves. It SHALL be at least as high as with buttons.
+The bar SHALL say what the user can do now: draw, the buy question with Pass and Buy, select a card to discard, tap the discard pile, add to a series or discard, confirm a lay-down, choose a joker end, or pick a series for a freed joker. On computer turns it SHALL be hidden but keep its space, so nothing below moves. It SHALL be at least as high as with buttons, and have the same background as the boxes of the players who are not to act, without a border.
 
 #### Scenario: Computer's turn
 - **WHEN** a computer player is deciding
