@@ -97,7 +97,7 @@ describe('laying down', () => {
     expect(next.players[0].hasPlayed).toBe(true)
     expect(codes(next.players[0].hand)).toEqual(['c2', 'd5'])
     expect(next.phase).toEqual({ kind: 'play' })
-    expect(next.lastAction).toEqual({ seat: 0, type: 'layDown', cardCode: null })
+    expect(next.history.at(-1)).toEqual({ seat: 0, type: 'layDown', cardCode: null })
     expect(countCards(next)).toBe(countCards(before))
   })
 
@@ -181,7 +181,7 @@ describe('adding to a series', () => {
     expect(codes(next.table[0].cards)).toEqual(['s9', 'h9', 'd9', 'c9'])
     expect(next.table[0].owner).toBe(1)
     expect(codes(next.players[0].hand)).toEqual(['c2'])
-    expect(next.lastAction).toEqual({ seat: 0, type: 'addToSeries', cardCode: 'c9' })
+    expect(next.history.at(-1)).toEqual({ seat: 0, type: 'addToSeries', cardCode: 'c9' })
     expect(countCards(next)).toBe(countCards(before))
   })
 
@@ -230,7 +230,7 @@ describe('swapping a joker', () => {
     expect(codes(next.table[1].cards)).toEqual(['s9', 'h9', 'd9', 'bj'])
     expect(next.table[1].joker).toEqual({ cardId: straight.cards[2].id, rank: 9, suit: null })
     expect(codes(next.players[0].hand)).toEqual(['c2'])
-    expect(next.lastAction).toEqual({ seat: 0, type: 'swapJoker', cardCode: 'd7' })
+    expect(next.history.at(-1)).toEqual({ seat: 0, type: 'swapJoker', cardCode: 'd7' })
     expect(countCards(next)).toBe(countCards(before))
   })
 

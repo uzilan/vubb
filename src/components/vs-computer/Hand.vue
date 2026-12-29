@@ -12,7 +12,6 @@ const props = defineProps<{
   hidden: number[]
   /** Cards that just came into the hand. */
   fresh: number[]
-  isTurn: boolean
   /** How many of the cards have been dealt, while the deal is shown. */
   dealt?: number
 }>()
@@ -97,19 +96,16 @@ function onUp() {
 
 <template>
   <div class="hand">
-    <div class="hand-head" :class="{ 'is-current': isTurn }">
-      <span v-if="isTurn">{{ $t('message.vs.yourTurn') }}</span>
-      <div class="sort" role="radiogroup" :aria-label="$t('message.vs.sort')">
-        <label v-for="mode in sortModes" :key="mode">
-          <input
-            type="radio"
-            name="sort"
-            :value="mode"
-            :checked="store.sortMode === mode"
-            @change="store.setSort(mode)"
-          />{{ $t(sortLabels[mode]) }}
-        </label>
-      </div>
+    <div class="sort" role="radiogroup" :aria-label="$t('message.vs.sort')">
+      <label v-for="mode in sortModes" :key="mode">
+        <input
+          type="radio"
+          name="sort"
+          :value="mode"
+          :checked="store.sortMode === mode"
+          @change="store.setSort(mode)"
+        />{{ $t(sortLabels[mode]) }}
+      </label>
     </div>
     <div
       ref="handEl"
@@ -138,29 +134,12 @@ function onUp() {
 </template>
 
 <style scoped>
-.hand-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  /* in line with the instruction bar below the cards */
-  padding: 2px 12px;
-  /* as high without the text, so the cards do not move */
-  min-height: 25px;
-  font-weight: 600;
-}
-.hand-head.is-current {
-  outline: 2px solid hsla(160, 100%, 37%, 1);
-  background: hsla(160, 100%, 37%, 0.12);
-  border-radius: 6px;
-}
 .sort {
   display: flex;
+  justify-content: flex-end;
   gap: 10px;
-  margin-left: auto;
+  margin-top: 8px;
   font-size: 12px;
-  font-weight: normal;
   white-space: nowrap;
 }
 .sort label {
@@ -178,7 +157,8 @@ function onUp() {
   flex-wrap: wrap;
   justify-content: center;
   gap: 2px;
-  margin: 6px 0;
+  /* room for a selected card to be lifted without covering the radio buttons */
+  margin: 14px 0 6px;
 }
 .hand-card {
   touch-action: none;

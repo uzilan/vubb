@@ -105,14 +105,8 @@ watch(
   () => store.game?.setIndex,
   () => (selected.value = null)
 )
-// a rejection, and anything half done, is about the game as it was
-watch(
-  () => store.game,
-  () => {
-    store.error = null
-    resetInput()
-  }
-)
+// anything half done is about the game as it was
+watch(() => store.game, resetInput)
 
 /** The cards of the latest pickup (a draw, or a buy with its extra card), so they can be spotted. */
 const fresh = ref<number[]>([])
@@ -284,14 +278,18 @@ const instruction = computed(() => {
   }
 })
 
+/** The latest actions, the newest first. */
 const status = computed(() => {
-  if (store.dealing) return t('message.vs.dealing')
-  const last = store.game?.lastAction
-  if (!last) return ''
-  return t(`message.vs.action.${last.type}`, {
-    name: store.game!.players[last.seat].name,
-    card: last.cardCode ? cardLabel(last.cardCode) : ''
-  })
+  if (store.dealing) return [t('message.vs.dealing')]
+  // a game saved by an older version has no history
+  return (store.game?.history ?? [])
+    .map(({ type, seat, cardCode }) =>
+      t(`message.vs.action.${type}`, {
+        name: store.game!.players[seat].name,
+        card: cardCode ? cardLabel(cardCode) : ''
+      })
+    )
+    .reverse()
 })
 
 const showScores = ref(false)
@@ -386,8 +384,11 @@ onUnmounted(() => {
         @discard-pile="tapDiscardPile"
       />
       <div class="area-status">
-        <div class="status"><SuitText :text="status" /></div>
-        <div v-if="store.error" class="error">{{ $t(`message.vs.reason.${store.error}`) }}</div>
+        <div class="history" :style="{ '--older': view.players.length - 1 }">
+          <div v-for="(text, i) in status" :key="i" class="status" :class="{ older: i }">
+            <SuitText :text="text" />
+          </div>
+        </div>
       </div>
       <Hand
         class="area-hand"
@@ -397,7 +398,6 @@ onUnmounted(() => {
           swap ? [swap.cardId] : (options?.[previewIndex].flatMap(({ cardIds }) => cardIds) ?? [])
         "
         :fresh="fresh"
-        :is-turn="turn === 0"
         :dealt="store.dealing ? dealtTo(0) : undefined"
         @select="select"
         @reorder="reorder"
@@ -519,17 +519,24 @@ onUnmounted(() => {
   font-size: 16px;
   line-height: 1;
 }
+.area-status {
+  /* in line with the text in the boxes */
+  padding-left: 12px;
+}
+/* the space for all lines is kept, so the hand does not move as they fill up */
+.history {
+  min-height: calc(20px + var(--older) * 16px);
+}
 .status {
-  text-align: center;
-  min-height: 20px;
+  line-height: 20px;
   font-style: italic;
   /* darker, to stay readable on the blue */
   --suit-red: #a31515;
 }
-.error {
-  text-align: center;
-  font-weight: 600;
-  color: #7d1f14;
+.status.older {
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0.65;
 }
 
 /* during the deal, the user's cards pop up as they land and the first discard is turned over */
@@ -617,6 +624,12 @@ onUnmounted(() => {
 }
 .landscape .area-status {
   grid-area: status;
+  /* the oldest lines are scrolled to when there is no room for all */
+  min-height: 0;
+  overflow-y: auto;
+}
+.landscape .history {
+  min-height: 0;
 }
 .landscape .status {
   font-size: 12px;
@@ -627,14 +640,15 @@ onUnmounted(() => {
   /* the cards scroll within the hand */
   max-width: 100%;
 }
-.landscape .area-hand :deep(.hand-head) {
+.landscape .area-hand :deep(.sort) {
   margin-top: 2px;
 }
 .landscape .area-hand :deep(.hand-cards) {
   flex-wrap: nowrap;
   justify-content: flex-start;
   overflow-x: auto;
-  padding-top: 10px;
+  /* room for a selected card to be lifted */
+  padding-top: 14px;
   margin: 0;
 }
 /* centers the cards, but from the left when they overflow, so all can be scrolled to */

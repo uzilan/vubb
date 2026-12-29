@@ -59,7 +59,7 @@ Only a player who has laid down SHALL be able to add cards to any series on the 
 
 #### Scenario: Add before laying down
 - **WHEN** a player who has not laid down tries to add to a series
-- **THEN** the move is rejected ("You have to lay down first.")
+- **THEN** the move is rejected as "not played yet"
 
 ### Requirement: Buying
 When the current player draws from the pile while the discard was just thrown, the discard SHALL be offered to the other players who have not laid down, in seat order after the current player, the discarder last. The first to buy SHALL get the card plus one extra card from the draw pile; then the current player draws. Taking the discard as the draw SHALL NOT count as buying. There SHALL be no limit on buys.

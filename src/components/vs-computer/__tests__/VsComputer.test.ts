@@ -60,7 +60,7 @@ describe('VsComputer', () => {
 
     vi.advanceTimersByTime(700)
 
-    expect(store.game!.lastAction?.seat).toBe(1)
+    expect(store.game!.history.at(-1)?.seat).toBe(1)
   })
 
   test('offers the discard for sale', async () => {
@@ -176,26 +176,32 @@ describe('VsComputer', () => {
     expect(wrapper.text()).toContain('Tap a series to add it, or the discard pile to discard it')
   })
 
-  test('tells what happened last', () => {
+  test('tells what happened last, the newest first', () => {
     const game = gameIn(draw)
-    game.lastAction = { seat: 2, type: 'discard', cardCode: 'd0' }
+    game.history = [
+      { seat: 1, type: 'pass', cardCode: null },
+      { seat: 2, type: 'discard', cardCode: 'd0' }
+    ]
 
     const { wrapper } = mountWith(game)
 
-    expect(wrapper.find('.status').text()).toBe('Bo discarded 10♦')
+    expect(wrapper.findAll('.status').map((line) => line.text())).toEqual([
+      'Bo discarded 10♦',
+      'Anna passed'
+    ])
     expect(wrapper.find('.status .red').text()).toBe('♦')
   })
 
-  test('shows a rejection until the game moves on', async () => {
-    const { store, wrapper } = mountWith(gameIn(draw))
+  test('plays on with a game saved before there was a history', async () => {
+    const game = gameIn(draw) as Partial<GameState>
+    delete game.history
 
-    store.play({ type: 'pass' })
-    await flushPromises()
-    expect(wrapper.find('.error').text()).not.toBe('')
+    const { wrapper } = mountWith(game as GameState)
+    expect(wrapper.find('.status').exists()).toBe(false)
 
     await wrapper.find('.draw-pile').trigger('click')
 
-    expect(wrapper.find('.error').exists()).toBe(false)
+    expect(wrapper.find('.status').text()).toBe('Me drew from the pile')
   })
 
   test('opens the scores', async () => {

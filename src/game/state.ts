@@ -32,7 +32,7 @@ export type Phase =
   | { kind: 'setOver' }
   | { kind: 'gameOver' }
 
-export interface LastAction {
+export interface Action {
   seat: number
   type:
     | 'takeDiscard'
@@ -61,7 +61,8 @@ export interface GameState {
   table: Series[]
   nextSeriesId: number
   phase: Phase
-  lastAction: LastAction | null
+  /** The latest actions of the set, as many as there are players, the newest last. */
+  history: Action[]
 }
 
 /** What one seat is allowed to see. */
@@ -100,7 +101,7 @@ export function dealSet(state: GameState, rng: Rng): GameState {
     discardPile,
     table: [],
     phase: { kind: 'draw', buyable: false },
-    lastAction: null
+    history: []
   }
 }
 
@@ -125,7 +126,7 @@ export function newGame(names: string[], rng: Rng): GameState {
       table: [],
       nextSeriesId: 0,
       phase: { kind: 'draw', buyable: false },
-      lastAction: null
+      history: []
     },
     rng
   )

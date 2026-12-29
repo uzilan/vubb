@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { chooseMove } from '@/game/ai'
 import { applyMove, type Move } from '@/game/moves'
-import type { Reason } from '@/game/series'
 import { actor, newGame, startNextSet, viewFor, type GameState } from '@/game/state'
 
 export type SortMode = 'suit' | 'rank' | 'custom'
@@ -27,7 +26,6 @@ function fallbackMove({ phase, players }: GameState, seat: number): Move {
 export const useVsComputerStore = defineStore('vsComputerStore', {
   state: () => ({
     game: null as GameState | null,
-    error: null as Reason | null,
     /** The deal is being shown; nobody moves until it is over. Not persisted. */
     dealing: false,
     sortMode: 'suit' as SortMode,
@@ -50,7 +48,6 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
     start(humanName: string, computers = 3) {
       cancelTimer()
       this.game = newGame([humanName, ...COMPUTER_NAMES.slice(0, computers)], Math.random)
-      this.error = null
       this.resetOrder()
       this.dealing = true
     },
@@ -62,25 +59,20 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
     play(move: Move) {
       if (!this.game) return
       const result = applyMove(this.game, 0, move, Math.random)
-      if (result.ok) {
-        this.game = result.state
-        this.error = null
-      } else {
-        this.error = result.reason
-      }
+      // the screen only offers legal moves
+      if (result.ok) this.game = result.state
+      else console.error(`Move rejected: ${result.reason}`, move)
       this.resume()
     },
     nextSet() {
       if (this.game?.phase.kind !== 'setOver') return
       this.game = startNextSet(this.game, Math.random)
-      this.error = null
       this.resetOrder()
       this.dealing = true
     },
     quit() {
       cancelTimer()
       this.game = null
-      this.error = null
       this.dealing = false
     },
     /** Schedules the next computer move, if it is a computer's turn and none is pending. */

@@ -15,7 +15,7 @@ const cards = ['c2', 'c3', 'c4'].map((code, i) => ({ id: i + 10, code }))
 
 const mountHand = (props = {}) =>
   mount(Hand, {
-    props: { cards, selected: null, hidden: [], fresh: [], isTurn: false, ...props },
+    props: { cards, selected: null, hidden: [], fresh: [], ...props },
     global: { plugins: [inter] }
   })
 
@@ -66,14 +66,6 @@ describe('Hand', () => {
     const wrapper = mountHand({ hidden: [11] })
 
     expect(wrapper.findAll('.hand-card')).toHaveLength(2)
-    expect(wrapper.text()).not.toContain('Your turn')
-  })
-
-  test('shows when it is your turn', () => {
-    const wrapper = mountHand({ isTurn: true })
-
-    expect(wrapper.text()).toContain('Your turn')
-    expect(wrapper.find('.is-current').exists()).toBe(true)
   })
 
   test('a move shorter than 8px is still a tap', async () => {

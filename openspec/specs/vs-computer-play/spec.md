@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand, centered, below a line, as wide as the table in portrait, with "Your turn" on their turn and radio buttons for sorting; and the instruction bar, its text and buttons centered.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; the latest actions, left-aligned, as many lines as there are players, the newest first and the older ones smaller and fainter (in landscape they scroll when there is no room for all); the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn
@@ -36,7 +36,11 @@ The screen SHALL show, from the top: a bar across the window with Scores, Instru
 
 #### Scenario: Status line
 - **WHEN** Finn discards the K♦
-- **THEN** the status line reads "Finn discarded K♦"
+- **THEN** the top status line reads "Finn discarded K♦"
+
+#### Scenario: History
+- **WHEN** four players play and more than four actions have been made in the set
+- **THEN** the latest four are shown, and the hand stays where it was
 
 #### Scenario: User's own box
 - **WHEN** Ada Lovelace plays against Anna, Bo and Cleo
@@ -50,7 +54,7 @@ The table SHALL show one row per player who has laid down, computer players firs
 - **THEN** Bo's series are shown in a row with a "Bo" tag in its top-right corner
 
 ### Requirement: Red suits
-Hearts and diamonds in texts SHALL be shown in red: in the instruction bar (with a light halo), in the status line (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
+Hearts and diamonds in texts SHALL be shown in red: in the instruction bar (with a light halo), in the status lines (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
 
 #### Scenario: Buy question
 - **WHEN** the user is asked "Buy K♥?"
@@ -117,12 +121,12 @@ After laying down, the user SHALL add a selected card by tapping a series it fit
 - **WHEN** the user taps a straight with the selected card its joker stands for
 - **THEN** the joker is freed and the bar asks for a series to put it in
 
-### Requirement: Rejections
-When the engine rejects the user's move, the screen SHALL show the reason until the game moves on.
+### Requirement: Only legal moves
+The screen SHALL only offer moves the rules allow, so there are no messages about illegal moves. A move the engine still rejects SHALL be logged and leave the game as it was.
 
-#### Scenario: Rejected move
-- **WHEN** the user's move is rejected
-- **THEN** the reason is shown in the user's language
+#### Scenario: Tapping out of turn
+- **WHEN** the user taps a pile or a series on a computer player's turn
+- **THEN** nothing happens and no message is shown
 
 ### Requirement: Scores and results
 The Scores button SHALL open a drawer with a score table: sets as columns, the current set marked, "…" for the set in progress, the dealer marked, and the lowest total highlighted. When a set ends, the results SHALL show the score table with Quit game and Next set. When the game ends, they SHALL show the winner (all tied winners), Back to leave the game, and Play again to start a new game with the same name and player count.

@@ -149,7 +149,6 @@ export const inter = createI18n({
         cancel: 'Cancel',
 
         vs: {
-          yourTurn: 'Your turn',
           sort: 'Sort the hand',
           sortSuit: 'By suit',
           sortRank: 'By rank',
@@ -190,19 +189,6 @@ export const inter = createI18n({
             addToSeries: '{name} added {card} to a series',
             swapJoker: '{name} swapped {card} for a joker',
             discard: '{name} discarded {card}'
-          },
-          reason: {
-            invalidSeries: 'Those cards do not make a valid series.',
-            tooManyJokers: 'A series can have only one joker.',
-            jokerEndNeeded: 'Choose which end the joker goes to.',
-            notYourTurn: 'It is not your turn.',
-            wrongPhase: 'You cannot do that now.',
-            cardNotInHand: 'That card is not in your hand.',
-            alreadyPlayed: 'You have already laid down.',
-            notPlayedYet: 'You have to lay down first.',
-            wrongCombination: 'That is not the combination for this set.',
-            jokerMismatch: 'That card does not match the joker.',
-            noSuchSeries: 'That series is not on the table.'
           }
         }
       }
@@ -352,7 +338,6 @@ export const inter = createI18n({
         cancel: 'Avbryt',
 
         vs: {
-          yourTurn: 'Din tur',
           sort: 'Sortera handen',
           sortSuit: 'Efter färg',
           sortRank: 'Efter valör',
@@ -394,19 +379,6 @@ export const inter = createI18n({
             addToSeries: '{name} lade till {card} i en serie',
             swapJoker: '{name} bytte {card} mot en joker',
             discard: '{name} slängde {card}'
-          },
-          reason: {
-            invalidSeries: 'De korten bildar ingen giltig serie.',
-            tooManyJokers: 'En serie får bara ha en joker.',
-            jokerEndNeeded: 'Välj i vilken ände jokern ska ligga.',
-            notYourTurn: 'Det är inte din tur.',
-            wrongPhase: 'Det går inte att göra just nu.',
-            cardNotInHand: 'Du har inte det kortet på handen.',
-            alreadyPlayed: 'Du har redan lagt ner.',
-            notPlayedYet: 'Du måste lägga ner först.',
-            wrongCombination: 'Det är inte rätt kombination för den här omgången.',
-            jokerMismatch: 'Kortet motsvarar inte jokern.',
-            noSuchSeries: 'Den serien finns inte på bordet.'
           }
         }
       }

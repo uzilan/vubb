@@ -8,7 +8,7 @@ import {
   type Reason,
   type Series
 } from './series'
-import { actor, SETS, type GameState, type LastAction, type PlayerState } from './state'
+import { actor, SETS, type Action, type GameState, type PlayerState } from './state'
 
 export interface LayDownGroup {
   kind: 'trio' | 'straight'
@@ -39,10 +39,12 @@ const fail = (reason: Reason): MoveResult => ({ ok: false, reason })
 function acted(
   state: GameState,
   seat: number,
-  type: LastAction['type'],
+  type: Action['type'],
   cardCode: string | null = null
 ): GameState {
-  return { ...state, lastAction: { seat, type, cardCode } }
+  // a game saved by an older version has no history
+  const history = [...(state.history ?? []), { seat, type, cardCode }]
+  return { ...state, history: history.slice(-state.players.length) }
 }
 
 function updatePlayer(state: GameState, seat: number, changes: Partial<PlayerState>): GameState {

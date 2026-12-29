@@ -246,7 +246,6 @@ describe('swapping a joker', () => {
       cardId: 0,
       jokerTo: { seriesId: 1 }
     })
-    expect(wrapper.find('.error').exists()).toBe(false)
   })
 
   test('asks for the end when the joker goes back into the straight', async () => {
@@ -267,7 +266,6 @@ describe('swapping a joker', () => {
       cardId: 0,
       jokerTo: { seriesId: 0, jokerEnd: 'high' }
     })
-    expect(wrapper.find('.error').exists()).toBe(false)
   })
 })
 

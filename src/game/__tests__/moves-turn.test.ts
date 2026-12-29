@@ -92,14 +92,14 @@ describe('drawing', () => {
     expect(codes(next.players[2].hand)).toEqual(['d4', 'd5', 'h9'])
     expect(codes(next.discardPile)).toEqual(['d9'])
     expect(next.phase).toEqual({ kind: 'play' })
-    expect(next.lastAction).toEqual({ seat: 2, type: 'takeDiscard', cardCode: 'h9' })
+    expect(next.history.at(-1)).toEqual({ seat: 2, type: 'takeDiscard', cardCode: 'h9' })
   })
 
   it('draws from the pile at set start without offering the discard', () => {
     const next = play(state({ phase: { kind: 'draw', buyable: false } }), 2, { type: 'drawPile' })
     expect(next.phase).toEqual({ kind: 'play' })
     expect(codes(next.players[2].hand)).toEqual(['d4', 'd5', 'c4'])
-    expect(next.lastAction).toEqual({ seat: 2, type: 'drawPile', cardCode: null })
+    expect(next.history.at(-1)).toEqual({ seat: 2, type: 'drawPile', cardCode: null })
   })
 
   it('offers a passed-up discard to the others, the discarder last', () => {
@@ -107,7 +107,7 @@ describe('drawing', () => {
     expect(next.phase).toEqual(buying([3, 0, 1]))
     expect(next.players[2].hand).toHaveLength(2)
     expect(next.drawPile).toHaveLength(3)
-    expect(next.lastAction).toEqual({ seat: 2, type: 'drawPile', cardCode: null })
+    expect(next.history.at(-1)).toEqual({ seat: 2, type: 'drawPile', cardCode: null })
   })
 
   it('leaves players who have played out of the buying order', () => {
@@ -133,14 +133,14 @@ describe('buying', () => {
     expect(codes(next.discardPile)).toEqual(['d9'])
     expect(next.phase).toEqual({ kind: 'play' })
     expect(next.current).toBe(2)
-    expect(next.lastAction).toEqual({ seat: 3, type: 'buy', cardCode: 'h9' })
+    expect(next.history.at(-1)).toEqual({ seat: 3, type: 'buy', cardCode: 'h9' })
     expect(countCards(next)).toBe(countCards(before))
   })
 
   it('moves the offer on after a pass', () => {
     const next = play(offered(), 3, { type: 'pass' })
     expect(next.phase).toEqual(buying([3, 0, 1], 1))
-    expect(next.lastAction).toEqual({ seat: 3, type: 'pass', cardCode: null })
+    expect(next.history.at(-1)).toEqual({ seat: 3, type: 'pass', cardCode: null })
   })
 
   it('lets the current player draw once everyone has passed', () => {
@@ -152,6 +152,23 @@ describe('buying', () => {
   })
 })
 
+describe('history', () => {
+  it('keeps as many actions as there are players, the newest last', () => {
+    const discard = { seat: 2, type: 'discard' as const, cardCode: 'h5' }
+    const before = {
+      ...state({ phase: { kind: 'play' }, current: 3 }),
+      history: [{ ...discard, cardCode: 'c2' }, discard, discard, discard]
+    }
+    const next = play(before, 3, discardFirst(before))
+    expect(next.history).toEqual([
+      discard,
+      discard,
+      discard,
+      { seat: 3, type: 'discard', cardCode: 'ck' }
+    ])
+  })
+})
+
 describe('discarding', () => {
   it('passes the turn on with the discard buyable', () => {
     const before = state({ phase: { kind: 'play' }, current: 3 })
@@ -160,7 +177,7 @@ describe('discarding', () => {
     expect(codes(next.discardPile)).toEqual(['d9', 'h9', 'ck'])
     expect(next.current).toBe(0)
     expect(next.phase).toEqual({ kind: 'draw', buyable: true })
-    expect(next.lastAction).toEqual({ seat: 3, type: 'discard', cardCode: 'ck' })
+    expect(next.history.at(-1)).toEqual({ seat: 3, type: 'discard', cardCode: 'ck' })
   })
 })
 
@@ -190,7 +207,7 @@ describe('end of set', () => {
       before.players.map((player, seat) => [seat === 2 ? 0 : handPoints(player.hand, table)])
     )
     expect(next.players[0].scores).toEqual([55])
-    expect(next.lastAction).toEqual({ seat: 2, type: 'discard', cardCode: 'd4' })
+    expect(next.history.at(-1)).toEqual({ seat: 2, type: 'discard', cardCode: 'd4' })
   })
 
   it('ends the game after the last set', () => {

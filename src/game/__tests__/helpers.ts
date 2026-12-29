@@ -46,6 +46,6 @@ export function stateWith(options: StateOptions): GameState {
     table,
     nextSeriesId: table.length,
     phase,
-    lastAction: null
+    history: []
   }
 }

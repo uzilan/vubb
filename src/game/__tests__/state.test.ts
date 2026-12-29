@@ -23,7 +23,7 @@ function finished(): GameState {
     players: state.players.map((player) => ({ ...player, hasPlayed: true, scores: [5] })),
     table: [{ id: 0, owner: 0, kind: 'trio', cards: [], joker: null }],
     phase: { kind: 'setOver' },
-    lastAction: { seat: 0, type: 'discard', cardCode: 'h5' }
+    history: [{ seat: 0, type: 'discard', cardCode: 'h5' }]
   }
 }
 
@@ -99,7 +99,7 @@ describe('startNextSet', () => {
     expect(state.players.map((player) => player.scores)).toEqual([[5], [5], [5], [5]])
     expect(state.table).toEqual([])
     expect(state.reshuffles).toBe(0)
-    expect(state.lastAction).toBeNull()
+    expect(state.history).toEqual([])
     expect(state.phase).toEqual({ kind: 'draw', buyable: false })
     expect(countCards(state)).toBe(108)
   })

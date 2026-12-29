@@ -115,7 +115,7 @@ describe('the deal', () => {
     vi.advanceTimersByTime(700)
 
     expect(store.dealing).toBe(false)
-    expect(store.game!.lastAction!.seat).toBe(1)
+    expect(store.game!.history.at(-1)!.seat).toBe(1)
   })
 
   test('quitting ends it', () => {
@@ -142,7 +142,7 @@ describe('computer turns', () => {
 
     vi.advanceTimersByTime(1)
 
-    expect(store.game!.lastAction!.seat).toBe(1)
+    expect(store.game!.history.at(-1)!.seat).toBe(1)
   })
 
   test('the loop stops when it is the human to act', () => {
@@ -172,30 +172,29 @@ describe('computer turns', () => {
     vi.advanceTimersByTime(700)
 
     expect(error).toHaveBeenCalledOnce()
-    expect(store.game!.lastAction).toMatchObject({ seat: 1, type: fallback })
+    expect(store.game!.history.at(-1)).toMatchObject({ seat: 1, type: fallback })
   })
 })
 
 describe('play', () => {
   test('applies the move for the human and hands over to the computers', () => {
     const store = storeWith(drawState(0))
-    store.error = 'wrongPhase'
 
     store.play({ type: 'takeDiscard' })
     store.play({ type: 'discard', cardId: store.game!.players[0].hand[0].id })
 
-    expect(store.error).toBeNull()
     expect(store.game!.current).toBe(1)
     expect(vi.getTimerCount()).toBe(1)
   })
 
-  test('a rejected move only sets the error', () => {
+  test('a rejected move is logged and changes nothing', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const store = storeWith(drawState(2))
     const before = copy(store.game)
 
     store.play({ type: 'discard', cardId: store.game!.players[0].hand[0].id })
 
-    expect(store.error).toBe('notYourTurn')
+    expect(error).toHaveBeenCalledOnce()
     expect(store.game).toEqual(before)
   })
 })
@@ -215,7 +214,7 @@ describe('resume after a reload', () => {
     store.resume()
     vi.advanceTimersByTime(700)
 
-    expect(store.game!.lastAction!.seat).toBe(3)
+    expect(store.game!.history.at(-1)!.seat).toBe(3)
   })
 })
 
