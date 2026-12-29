@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CButton } from '@coreui/vue'
 import CIcon from '@coreui/icons-vue'
-import { cilExitToApp, cilList } from '@coreui/icons'
+import { cilExitToApp, cilSpreadsheet } from '@coreui/icons'
 import {
   CModal,
   CModalFooter,
@@ -354,7 +354,7 @@ onUnmounted(() => {
   <div v-if="view" class="vs-screen" :class="{ landscape: isLandscape }">
     <TopBar ref="topBar">
       <CButton color="primary" @click="showScores = true">
-        <CIcon :icon="cilList" class="me-1" />{{ $t('message.vs.scores') }}
+        <CIcon :icon="cilSpreadsheet" class="me-1" />{{ $t('message.vs.scores') }}
       </CButton>
       <InstructionsWrapper />
       <CButton color="primary" class="quit-btn" @click="showQuit = true">
