@@ -178,6 +178,7 @@ export const inter = createI18n({
           pickJokerTarget: 'Tap a series without a joker to put it in',
           cardCount: '{n} card | {n} cards',
           emptyTable: 'No series on the table yet',
+          dealing: 'Dealing…',
           drawLabel: 'Draw',
           discardLabel: 'Discard',
           action: {
@@ -381,6 +382,7 @@ export const inter = createI18n({
           pickJokerTarget: 'Tryck på en serie utan joker för att lägga den där',
           cardCount: '{n} kort',
           emptyTable: 'Inga serier på bordet än',
+          dealing: 'Delar ut…',
           drawLabel: 'Dra',
           discardLabel: 'Slänghög',
           action: {

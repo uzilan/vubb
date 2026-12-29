@@ -12,6 +12,21 @@ While a vs computer game exists and an allow-listed account is signed in, the ap
 - **WHEN** the user reloads during a vs computer game
 - **THEN** the same game is shown and play continues from where it was
 
+### Requirement: Dealing
+When a game starts, also with Play again, and when a new set starts, the screen SHALL show the cards being dealt: card backs fly from the draw pile to the players in turn, starting after the dealer, while the card counts go up, the user's cards appear face up as they land, and the status line says that cards are being dealt. When all have their cards, the first discard SHALL be turned up. The deal SHALL take 2 seconds whatever the number of players and cards. Until it is over nobody SHALL move and no player's box SHALL be highlighted. Tapping the game SHALL skip to the end. The deal SHALL NOT be shown after a reload, nor when the device asks for reduced motion.
+
+#### Scenario: New set
+- **WHEN** the user taps Next set
+- **THEN** the cards of the new set are dealt in 2 seconds, and only then does the first player move
+
+#### Scenario: Skip the deal
+- **WHEN** the user taps the game during the deal
+- **THEN** all cards are in place and play begins
+
+#### Scenario: Reload during the deal
+- **WHEN** the user reloads while the cards are being dealt
+- **THEN** the game is shown fully dealt and play begins
+
 ### Requirement: Screen layout
 The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons at its right, looking the same as the start screen's header, in the teal of the table; the set strip (the 7 sets' series icons, the current set highlighted, finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
 
