@@ -94,6 +94,40 @@ describe('start', () => {
   })
 })
 
+describe('the deal', () => {
+  test.each([
+    ['a new game', drawState(0), (store: ReturnType<typeof storeWith>) => store.start('Uzi')],
+    [
+      'a new set',
+      drawState(0, { kind: 'setOver' }),
+      (store: ReturnType<typeof storeWith>) => store.nextSet()
+    ]
+  ])('no computer moves in %s until the deal is over', (_, game, deal) => {
+    const store = storeWith(game)
+    deal(store)
+    store.game!.current = 1
+
+    store.resume()
+    expect(store.dealing).toBe(true)
+    expect(vi.getTimerCount()).toBe(0)
+
+    store.dealt()
+    vi.advanceTimersByTime(700)
+
+    expect(store.dealing).toBe(false)
+    expect(store.game!.lastAction!.seat).toBe(1)
+  })
+
+  test('quitting ends it', () => {
+    const store = useVsComputerStore()
+    store.start('Uzi')
+
+    store.quit()
+
+    expect(store.dealing).toBe(false)
+  })
+})
+
 describe('computer turns', () => {
   test('a computer moves only after 700 ms', () => {
     const store = storeWith(drawState(1))

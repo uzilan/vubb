@@ -28,6 +28,8 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
   state: () => ({
     game: null as GameState | null,
     error: null as Reason | null,
+    /** The deal is being shown; nobody moves until it is over. Not persisted. */
+    dealing: false,
     sortMode: 'suit' as SortMode,
     /** Card ids. */
     customOrder: [] as number[]
@@ -50,6 +52,11 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
       this.game = newGame([humanName, ...COMPUTER_NAMES.slice(0, computers)], Math.random)
       this.error = null
       this.resetOrder()
+      this.dealing = true
+    },
+    /** The deal has been shown: play begins. */
+    dealt() {
+      this.dealing = false
       this.resume()
     },
     play(move: Move) {
@@ -68,16 +75,17 @@ export const useVsComputerStore = defineStore('vsComputerStore', {
       this.game = startNextSet(this.game, Math.random)
       this.error = null
       this.resetOrder()
-      this.resume()
+      this.dealing = true
     },
     quit() {
       cancelTimer()
       this.game = null
       this.error = null
+      this.dealing = false
     },
     /** Schedules the next computer move, if it is a computer's turn and none is pending. */
     resume() {
-      if (timer !== undefined || !this.game || !actor(this.game)) return
+      if (timer !== undefined || this.dealing || !this.game || !actor(this.game)) return
       timer = setTimeout(() => {
         timer = undefined
         this.computerMove()

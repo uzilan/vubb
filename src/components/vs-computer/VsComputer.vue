@@ -27,6 +27,7 @@ import {
 import { actor, SETS, viewFor } from '@/game/state'
 import { useVsComputerStore } from '@/stores/VsComputerStore'
 import { cardLabel, rankSuitLabel } from './cardLabel'
+import DealAnimation from './DealAnimation.vue'
 import Hand from './Hand.vue'
 import InstructionBar from './InstructionBar.vue'
 import SuitText from './SuitText.vue'
@@ -41,13 +42,38 @@ const store = useVsComputerStore()
 const { t } = useI18n()
 
 const view = computed(() => (store.game ? viewFor(store.game, 0) : null))
-const turn = computed(() => (store.game ? actor(store.game) : null))
+const turn = computed(() => (store.game && !store.dealing ? actor(store.game) : null))
 /** What the human is being asked to do, if anything. */
 const myPhase = computed(() => (turn.value === 0 ? store.game!.phase.kind : null))
 const hand = computed(() =>
   view.value ? orderHand(view.value.hand, store.sortMode, store.customOrder) : []
 )
 const hasPlayed = computed(() => view.value?.players[0].hasPlayed ?? false)
+
+/** The cards that have reached their players, while the deal is shown. */
+const landed = ref(0)
+const firstSeat = computed(() => (store.game!.dealer + 1) % store.game!.players.length)
+const dealtTo = (seat: number) => {
+  const { length } = store.game!.players
+  const place = (seat - firstSeat.value + length) % length
+  return Math.ceil(Math.max(landed.value - place, 0) / length)
+}
+const boxes = computed(() =>
+  view.value!.players.map((player, seat) =>
+    store.dealing ? { ...player, handCount: dealtTo(seat) } : player
+  )
+)
+/** The first discard is turned up when everyone has their cards. */
+const discardTop = computed(() => {
+  const { players, discardTop } = view.value!
+  const cards = players.length * SETS[store.game!.setIndex].dealt
+  return store.dealing && landed.value < cards ? null : discardTop
+})
+
+function endDeal() {
+  landed.value = 0
+  store.dealt()
+}
 
 const selected = ref<number | null>(null)
 const selectedCard = computed(() => hand.value.find(({ id }) => id === selected.value))
@@ -259,6 +285,7 @@ const instruction = computed(() => {
 })
 
 const status = computed(() => {
+  if (store.dealing) return t('message.vs.dealing')
   const last = store.game?.lastAction
   if (!last) return ''
   return t(`message.vs.action.${last.type}`, {
@@ -334,9 +361,14 @@ onUnmounted(() => {
         <CIcon :icon="cilExitToApp" class="me-1" />{{ $t('message.vs.quit') }}
       </CButton>
     </TopBar>
-    <div ref="vsEl" class="vs" :class="{ landscape: isLandscape }" :style="{ zoom }">
+    <div
+      ref="vsEl"
+      class="vs"
+      :class="{ landscape: isLandscape, dealing: store.dealing }"
+      :style="{ zoom }"
+    >
       <SetStrip class="strip" :set-index="store.game!.setIndex" />
-      <Opponents class="area-opponents" :players="view.players" :actor="turn" />
+      <Opponents class="area-opponents" :players="boxes" :actor="turn" />
       <TableArea
         class="area-table"
         :table="table"
@@ -344,7 +376,7 @@ onUnmounted(() => {
         :targets="targets"
         :choosing="choosing"
         :preview="preview"
-        :discard-top="view.discardTop"
+        :discard-top="discardTop"
         :draw-count="view.drawPileCount"
         :discard-offered="myPhase === 'buying'"
         :discard-active="myPhase === 'draw' || canDiscard"
@@ -366,6 +398,7 @@ onUnmounted(() => {
         "
         :fresh="fresh"
         :is-turn="turn === 0"
+        :dealt="store.dealing ? dealtTo(0) : undefined"
         @select="select"
         @reorder="reorder"
       />
@@ -414,6 +447,14 @@ onUnmounted(() => {
           {{ $t('message.vs.layDown') }}
         </CButton>
       </InstructionBar>
+      <DealAnimation
+        v-if="store.dealing"
+        :players="view.players.length"
+        :dealt="SETS[store.game!.setIndex].dealt"
+        :first="firstSeat"
+        @landed="landed = $event"
+        @done="endDeal"
+      />
       <ScoreDrawer
         :open="showScores"
         :players="view.players"
@@ -489,6 +530,25 @@ onUnmounted(() => {
   text-align: center;
   font-weight: 600;
   color: #7d1f14;
+}
+
+/* during the deal, the user's cards pop up as they land and the first discard is turned over */
+.dealing .area-hand :deep(.hand-card:not(.undealt)) {
+  animation: pop 0.18s ease-out;
+}
+.dealing .area-table :deep(.discard-pile img) {
+  animation: flip 0.25s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.85);
+  }
+}
+@keyframes flip {
+  from {
+    transform: rotateY(90deg);
+  }
 }
 
 /* landscape: table left, info right, hand along the bottom */

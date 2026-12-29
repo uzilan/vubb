@@ -13,6 +13,8 @@ const props = defineProps<{
   /** Cards that just came into the hand. */
   fresh: number[]
   isTurn: boolean
+  /** How many of the cards have been dealt, while the deal is shown. */
+  dealt?: number
 }>()
 
 const emit = defineEmits<{
@@ -97,7 +99,7 @@ function onUp() {
   <div class="hand">
     <div class="hand-head" :class="{ 'is-current': isTurn }">
       <span
-        >{{ $t('message.vs.yourHand', { n: visibleCards.length })
+        >{{ $t('message.vs.yourHand', { n: dealt ?? visibleCards.length })
         }}<b v-if="isTurn"> · {{ $t('message.vs.yourTurn') }}</b></span
       >
       <button type="button" class="sort" @click="cycleSort">
@@ -112,12 +114,13 @@ function onUp() {
       @pointercancel="drag = null"
     >
       <div
-        v-for="card in visibleCards"
+        v-for="(card, i) in visibleCards"
         :key="card.id"
         class="hand-card"
         :class="{
           selected: card.id === selected,
           fresh: fresh.includes(card.id),
+          undealt: dealt !== undefined && i >= dealt,
           dragging: drag?.order && drag.id === card.id
         }"
         :data-id="card.id"
@@ -169,6 +172,10 @@ function onUp() {
   pointer-events: none;
   -webkit-user-drag: none;
   transition: transform 0.1s;
+}
+/* keeps its place, so the hand does not move as the cards arrive */
+.hand-card.undealt {
+  visibility: hidden;
 }
 /* a new card stands out wherever sorting put it */
 .hand-card.fresh :deep(img) {
