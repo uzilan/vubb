@@ -153,19 +153,14 @@ describe('buying', () => {
 })
 
 describe('history', () => {
-  it('keeps as many actions as there are players, the newest last', () => {
+  it('keeps all actions, the newest last', () => {
     const discard = { seat: 2, type: 'discard' as const, cardCode: 'h5' }
     const before = {
       ...state({ phase: { kind: 'play' }, current: 3 }),
       history: [{ ...discard, cardCode: 'c2' }, discard, discard, discard]
     }
     const next = play(before, 3, discardFirst(before))
-    expect(next.history).toEqual([
-      discard,
-      discard,
-      discard,
-      { seat: 3, type: 'discard', cardCode: 'ck' }
-    ])
+    expect(next.history).toEqual([...before.history, { seat: 3, type: 'discard', cardCode: 'ck' }])
   })
 })
 

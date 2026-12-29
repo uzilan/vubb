@@ -61,7 +61,7 @@ export interface GameState {
   table: Series[]
   nextSeriesId: number
   phase: Phase
-  /** The latest actions of the set, as many as there are players, the newest last. */
+  /** All actions of the game, the newest last. */
   history: Action[]
 }
 
@@ -100,8 +100,7 @@ export function dealSet(state: GameState, rng: Rng): GameState {
     reshuffles: 0,
     discardPile,
     table: [],
-    phase: { kind: 'draw', buyable: false },
-    history: []
+    phase: { kind: 'draw', buyable: false }
   }
 }
 

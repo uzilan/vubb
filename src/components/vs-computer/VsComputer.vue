@@ -278,11 +278,10 @@ const instruction = computed(() => {
   }
 })
 
-/** The latest actions, the newest first. */
+/** All actions of the game, the newest first. */
 const status = computed(() => {
-  if (store.dealing) return [t('message.vs.dealing')]
   // a game saved by an older version has no history
-  return (store.game?.history ?? [])
+  const lines = (store.game?.history ?? [])
     .map(({ type, seat, cardCode }) =>
       t(`message.vs.action.${type}`, {
         name: store.game!.players[seat].name,
@@ -290,6 +289,7 @@ const status = computed(() => {
       })
     )
     .reverse()
+  return store.dealing ? [t('message.vs.dealing'), ...lines] : lines
 })
 
 const showScores = ref(false)
@@ -383,11 +383,15 @@ onUnmounted(() => {
         @draw-pile="tapDrawPile"
         @discard-pile="tapDiscardPile"
       />
-      <div class="area-status">
-        <div class="history" :style="{ '--older': view.players.length - 1 }">
-          <div v-for="(text, i) in status" :key="i" class="status" :class="{ older: i }">
-            <SuitText :text="text" />
-          </div>
+      <div class="area-status" :style="{ '--older': view.players.length - 1 }">
+        <!-- counted from the oldest, so a new line does not change the others -->
+        <div
+          v-for="(text, i) in status"
+          :key="status.length - i"
+          class="status"
+          :class="{ older: i }"
+        >
+          <SuitText :text="text" />
         </div>
       </div>
       <Hand
@@ -402,7 +406,11 @@ onUnmounted(() => {
         @select="select"
         @reorder="reorder"
       />
-      <InstructionBar class="area-actions" :text="instruction">
+      <InstructionBar
+        class="area-actions"
+        :text="instruction"
+        :note="myPhase === 'buying' ? $t('message.vs.buyExtra') : undefined"
+      >
         <template v-if="myPhase === 'buying'">
           <CButton color="secondary" size="sm" @click="send({ type: 'pass' })">
             {{ $t('message.vs.pass') }}
@@ -578,10 +586,18 @@ onUnmounted(() => {
 .area-status {
   /* in line with the text in the boxes */
   padding-left: 12px;
+  /* a line per player, also before they fill up, so the hand does not move; the rest scrolls */
+  height: calc(20px + var(--older) * 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-/* the space for all lines is kept, so the hand does not move as they fill up */
-.history {
-  min-height: calc(20px + var(--older) * 16px);
+/* always there where the browser lets it, to show that there is more */
+.area-status::-webkit-scrollbar {
+  width: 6px;
+}
+.area-status::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--vs-navy);
 }
 .status {
   line-height: 20px;
@@ -680,12 +696,10 @@ onUnmounted(() => {
 }
 .landscape .area-status {
   grid-area: status;
-  /* the oldest lines are scrolled to when there is no room for all */
+  /* fills what is left beside the table, without making it higher */
+  height: auto;
   min-height: 0;
-  overflow-y: auto;
-}
-.landscape .history {
-  min-height: 0;
+  contain: size;
 }
 .landscape .status {
   font-size: 12px;

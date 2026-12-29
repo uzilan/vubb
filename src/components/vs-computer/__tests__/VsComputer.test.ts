@@ -68,6 +68,7 @@ describe('VsComputer', () => {
     const { playSpy, wrapper } = mountWith(game)
 
     expect(wrapper.find('.buy-bar').text()).toContain('? You also draw an extra card')
+    expect(wrapper.find('.buy-bar i').text()).toBe('You also draw an extra card')
     expect(wrapper.find('.discard-pile').classes()).toContain('offered')
     expect(button(wrapper, 'Pass')).toBeDefined()
 

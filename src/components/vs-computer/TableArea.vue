@@ -180,8 +180,8 @@ watch(
   font-size: 11px;
   color: rgba(255, 255, 255, 0.9);
 }
-.joker-note :deep(.red) {
-  /* a light halo keeps the red readable on the felt */
+.joker-note :deep(:is(.red, .black)) {
+  /* a light halo keeps the suits readable on the felt */
   text-shadow:
     0 0 2px #fff,
     0 0 2px #fff;

@@ -43,8 +43,7 @@ function acted(
   cardCode: string | null = null
 ): GameState {
   // a game saved by an older version has no history
-  const history = [...(state.history ?? []), { seat, type, cardCode }]
-  return { ...state, history: history.slice(-state.players.length) }
+  return { ...state, history: [...(state.history ?? []), { seat, type, cardCode }] }
 }
 
 function updatePlayer(state: GameState, seat: number, changes: Partial<PlayerState>): GameState {

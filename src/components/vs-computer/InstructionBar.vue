@@ -4,6 +4,8 @@ import SuitText from './SuitText.vue'
 defineProps<{
   /** Nothing is shown without a text, but the space is kept. */
   text: string
+  /** Shown in italics after the text. */
+  note?: string
 }>()
 </script>
 
@@ -11,7 +13,9 @@ defineProps<{
   <div class="instructions">
     <!-- kept, but hidden, without a text, so the game below does not jump -->
     <div class="buy-bar" :class="{ hidden: !text }">
-      <b><SuitText :text="text" /></b>
+      <b
+        ><SuitText :text="text" /><i v-if="note">{{ ` ${note}` }}</i></b
+      >
       <div v-if="text" class="bar-buttons">
         <slot />
       </div>
@@ -38,8 +42,8 @@ defineProps<{
   /* as high with a line of text as with the buttons */
   min-height: 47px;
 }
-.buy-bar :deep(.red) {
-  /* a light halo keeps the red readable on the navy */
+.buy-bar :deep(:is(.red, .black)) {
+  /* a light halo keeps the suits readable on the navy */
   text-shadow:
     0 0 2px #fff,
     0 0 2px #fff;

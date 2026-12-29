@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, laid out like the start screen's header; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; the latest actions, left-aligned, as many lines as there are players, the newest first and the older ones smaller and fainter (in landscape they scroll when there is no room for all); the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered. The background SHALL be the app's blue and the table green; the top bar, the instruction bar and the players' boxes navy; and the main buttons, the box of the player to act, and the outlines of the selected card and the piles that can be tapped gold. The popups (scores, instructions, quitting, results) SHALL use the same colours: cream, with a navy heading and gold and navy buttons.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, laid out like the start screen's header; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; the log of all actions in the game, left-aligned, the newest first and the older ones smaller and fainter, with room for as many lines as there are players (in landscape, for as many as fit) and scrolling to the rest; the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered. The background SHALL be the app's blue and the table green; the top bar, the instruction bar and the players' boxes navy; and the main buttons, the box of the player to act, and the outlines of the selected card and the piles that can be tapped gold. The popups (scores, instructions, quitting, results) SHALL use the same colours: cream, with a navy heading and gold and navy buttons.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn
@@ -39,8 +39,8 @@ The screen SHALL show, from the top: a bar across the window with Scores, Instru
 - **THEN** the top status line reads "Finn discarded K♦"
 
 #### Scenario: History
-- **WHEN** four players play and more than four actions have been made in the set
-- **THEN** the latest four are shown, and the hand stays where it was
+- **WHEN** four players play and more than four actions have been made, also in earlier sets
+- **THEN** the latest four are shown, the user can scroll to all the others, and the hand stays where it was
 
 #### Scenario: User's own box
 - **WHEN** Ada Lovelace plays against Anna, Bo and Cleo
@@ -54,7 +54,7 @@ The table SHALL show one row per player who has laid down, computer players firs
 - **THEN** Bo's series are shown in a row with a "Bo" tag in its top-right corner
 
 ### Requirement: Red suits
-Hearts and diamonds in texts SHALL be shown in red: in the instruction bar (with a light halo), in the status lines (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
+Hearts and diamonds in texts SHALL be shown in red, and spades and clubs in black: in the instruction bar (with a light halo), in the status lines (a darker red on the blue background), and in the joker notes on the table (with a light halo). The joker emoji in the joker notes SHALL be shown white.
 
 #### Scenario: Buy question
 - **WHEN** the user is asked "Buy K♥?"
@@ -68,7 +68,7 @@ The bar SHALL say what the user can do now: draw, the buy question with Pass and
 - **THEN** the bar is invisible and the hand stays where it was
 
 ### Requirement: Drawing and buying
-In the user's draw phase, the draw pile and the discard pile SHALL be highlighted alike, both with a hand cursor; tapping the draw pile SHALL draw and tapping the discard pile SHALL take its top card. When the user may buy a discard, the discard pile SHALL be highlighted and the bar SHALL ask to buy it, with Pass and Buy; this SHALL NOT be asked when the user is the next player or has laid down.
+In the user's draw phase, the draw pile and the discard pile SHALL be highlighted alike, both with a hand cursor; tapping the draw pile SHALL draw and tapping the discard pile SHALL take its top card. When the user may buy a discard, the discard pile SHALL be highlighted and the bar SHALL ask to buy it, adding in italics that an extra card is drawn, with Pass and Buy; this SHALL NOT be asked when the user is the next player or has laid down.
 
 #### Scenario: Both piles can be tapped
 - **WHEN** it is the user's turn to draw
