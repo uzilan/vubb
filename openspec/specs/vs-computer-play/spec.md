@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small emoji (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, looking the same as the start screen's header, in the purple of the app's other buttons; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; a status line with the last action; the user's hand with its card count, "your turn" and a sort button; and the instruction bar.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn
@@ -40,7 +40,7 @@ The screen SHALL show, from the top: a bar across the window with Scores, Instru
 
 #### Scenario: User's own box
 - **WHEN** Ada Lovelace plays against Anna, Bo and Cleo
-- **THEN** the boxes read Ada 🧑, Anna 🤖, Bo 🤖 and Cleo 🤖, and Ada's is highlighted on Ada's turn
+- **THEN** the boxes read Ada with a person icon, and Anna, Bo and Cleo with a robot icon, and Ada's is highlighted on Ada's turn
 
 ### Requirement: Table
 The table SHALL show one row per player who has laid down, computer players first and the user last, each with that player's series. Each row SHALL be tagged with the player's name ("You" for the user) in a small label in its top-right corner, taking no width from the cards. Below the rows SHALL be the draw pile, with its count, and the discard pile.

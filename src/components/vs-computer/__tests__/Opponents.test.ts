@@ -10,7 +10,7 @@ const players = ['Ada Lovelace', 'Anna', 'Bo', 'Cleo'].map((name, i) => ({
 }))
 
 describe('Opponents', () => {
-  test('shows the user by first name, then the computers, each with their emoji, and highlights the actor', () => {
+  test('shows the user by first name, then the computers, each with their icon, and highlights the actor', () => {
     const wrapper = mount(Opponents, {
       props: { players, actor: 2 },
       global: { plugins: [inter] }
@@ -18,11 +18,18 @@ describe('Opponents', () => {
 
     const seats = wrapper.findAll('.opponent')
     expect(seats.map((seat) => seat.find('.opp-name').text())).toEqual([
-      'Ada 🧑',
-      'Anna 🤖',
-      'Bo 🤖',
-      'Cleo 🤖'
+      'Ada',
+      'Anna',
+      'Bo',
+      'Cleo'
     ])
+    expect(seats.map((seat) => seat.find('.player-icon').classes('person'))).toEqual([
+      true,
+      false,
+      false,
+      false
+    ])
+    expect(wrapper.findAll('.player-icon.robot')).toHaveLength(3)
     expect(seats[0].text()).toContain('5 cards')
     expect(seats.map((seat) => seat.classes('is-current'))).toEqual([false, false, true, false])
     expect(wrapper.text()).not.toContain('✓')

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PlayerIcon from './PlayerIcon.vue'
+
 defineProps<{
   /** All seats, the human's first. */
   players: { name: string; handCount: number }[]
@@ -7,9 +9,6 @@ defineProps<{
 
 /** The human's name is their account's full name; the boxes only have room for the first. */
 const firstName = (name: string) => name.trim().split(/\s+/)[0]
-
-const HUMAN_EMOJI = '🧑'
-const COMPUTER_EMOJI = '🤖'
 </script>
 
 <template>
@@ -24,9 +23,7 @@ const COMPUTER_EMOJI = '🤖'
       <div class="opp-info">
         <div class="opp-name">
           {{ firstName(player.name) }}
-          <span class="opp-kind" aria-hidden="true">{{
-            i === 0 ? HUMAN_EMOJI : COMPUTER_EMOJI
-          }}</span>
+          <PlayerIcon :kind="i === 0 ? 'person' : 'robot'" />
         </div>
         <div class="opp-count">
           {{ $t('message.vs.cardCount', { n: player.handCount }, player.handCount) }}
@@ -80,9 +77,6 @@ const COMPUTER_EMOJI = '🤖'
   align-items: center;
   gap: 4px;
   font-weight: 600;
-}
-.opp-kind {
-  font-size: 0.8em;
 }
 .opp-count {
   font-size: 12px;
