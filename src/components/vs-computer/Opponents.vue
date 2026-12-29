@@ -38,22 +38,21 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0]
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 6px;
   margin-bottom: 8px;
+  /* one band, as separate boxes look like buttons */
+  background: var(--vs-navy);
+  color: #fff;
 }
 .opponent {
   flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--vs-navy);
-  color: #fff;
-  border-radius: 6px;
-  padding: 4px 6px;
+  padding: 5px 10px;
 }
 .opponent.is-current {
-  background: var(--vs-gold);
-  color: var(--vs-ink);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 -3px var(--vs-gold);
 }
 .mini-pile {
   height: 30px;
@@ -61,7 +60,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0]
 /* 4 to 8 players: smaller boxes that wrap onto more rows. */
 .compact .opponent {
   flex-basis: 80px;
-  padding: 2px 6px;
+  padding: 3px 10px 5px;
 }
 .compact .mini-pile {
   display: none;

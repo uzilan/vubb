@@ -34,7 +34,7 @@ defineProps<{
   gap: 8px;
   width: 100%;
   box-sizing: border-box;
-  /* like the boxes of the players who are not to act */
+  /* like the band with the players */
   background: var(--vs-navy);
   color: #fff;
   border-radius: 6px;

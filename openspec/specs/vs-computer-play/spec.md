@@ -13,7 +13,7 @@ While a vs computer game exists and an allow-listed account is signed in, the ap
 - **THEN** the same game is shown and play continues from where it was
 
 ### Requirement: Dealing
-When a game starts, also with Play again, and when a new set starts, the screen SHALL show the cards being dealt: card backs fly from the draw pile to the players in turn, starting after the dealer, while the card counts go up, the user's cards appear face up as they land, and the status line says that cards are being dealt. When all have their cards, the first discard SHALL be turned up. The deal SHALL take 2 seconds whatever the number of players and cards. Until it is over nobody SHALL move and no player's box SHALL be highlighted. Tapping the game SHALL skip to the end. The deal SHALL NOT be shown after a reload, nor when the device asks for reduced motion.
+When a game starts, also with Play again, and when a new set starts, the screen SHALL show the cards being dealt: card backs fly from the draw pile to the players in turn, starting after the dealer, while the card counts go up, the user's cards appear face up as they land, and the status line says that cards are being dealt. When all have their cards, the first discard SHALL be turned up. The deal SHALL take 2 seconds whatever the number of players and cards. Until it is over nobody SHALL move and no player SHALL be highlighted. Tapping the game SHALL skip to the end. The deal SHALL NOT be shown after a reload, nor when the device asks for reduced motion.
 
 #### Scenario: New set
 - **WHEN** the user taps Next set
@@ -28,7 +28,7 @@ When a game starts, also with Play again, and when a new set starts, the screen 
 - **THEN** the game is shown fully dealt and play begins
 
 ### Requirement: Screen layout
-The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, laid out like the start screen's header; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one box per player, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the box of the player to act highlighted; the table; the log of all actions in the game, left-aligned, the newest first and the older ones smaller and fainter, with room for as many lines as there are players (in landscape, for as many as fit) and scrolling to the rest; the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered. The background SHALL be the app's blue and the table green; the top bar, the instruction bar and the players' boxes navy; and the main buttons, the box of the player to act, and the outlines of the selected card and the piles that can be tapped gold. The popups (scores, instructions, quitting, results) SHALL use the same colours: cream, with a navy heading and gold and navy buttons.
+The screen SHALL show, from the top: a bar across the window with Scores, Instructions and Quit game buttons centered in it, laid out like the start screen's header; the set strip (the 7 sets' series icons, all in bold lines without a background, the current set slightly larger, bolder and black, coming sets softer and finished sets dimmed); one band, from edge to edge in portrait, with the players, the user first (by first name) and then the computer players, with their name and card count and, at the right edge beside the name, a small outlined icon in the colour of the text (a person for the user, a robot for the computer players), the player to act highlighted with a lighter background and a line below; the table; the log of all actions in the game, left-aligned, the newest first and the older ones smaller and fainter, with room for as many lines as there are players (in landscape, for as many as fit) and scrolling to the rest; the user's hand, centered, below right-aligned radio buttons for sorting; and the instruction bar, its text and buttons centered. The background SHALL be the app's blue and the table green; the top bar, the instruction bar and the band with the players navy; and the main buttons, the line below the player to act, and the outlines of the selected card and the piles that can be tapped gold. The popups (scores, instructions, quitting, results) SHALL use the same colours: cream, with a navy heading and gold and navy buttons.
 
 #### Scenario: Read the rules during a game
 - **WHEN** the user taps Instructions during a game, also on a computer player's turn
@@ -42,9 +42,9 @@ The screen SHALL show, from the top: a bar across the window with Scores, Instru
 - **WHEN** four players play and more than four actions have been made, also in earlier sets
 - **THEN** the latest four are shown, the user can scroll to all the others, and the hand stays where it was
 
-#### Scenario: User's own box
+#### Scenario: User's own place
 - **WHEN** Ada Lovelace plays against Anna, Bo and Cleo
-- **THEN** the boxes read Ada with a person icon, and Anna, Bo and Cleo with a robot icon, and Ada's is highlighted on Ada's turn
+- **THEN** the band reads Ada with a person icon, and Anna, Bo and Cleo with a robot icon, and Ada's is highlighted on Ada's turn
 
 ### Requirement: Table
 The table SHALL show one row per player who has laid down, computer players first and the user last, each with that player's series. Each row SHALL be tagged with the player's name ("You" for the user) in a small label in its top-right corner, taking no width from the cards. Below the rows SHALL be the draw pile, with its count, and the discard pile.
@@ -61,7 +61,7 @@ Hearts and diamonds in texts SHALL be shown in red, and spades and clubs in blac
 - **THEN** the ♥ is red
 
 ### Requirement: Instruction bar
-The bar SHALL say what the user can do now: draw, the buy question with Pass and Buy, select a card to discard, tap the discard pile, add to a series or discard, confirm a lay-down, choose a joker end, or pick a series for a freed joker. On computer turns it SHALL be hidden but keep its space, so nothing below moves. It SHALL be at least as high as with buttons, and have the same background as the boxes of the players who are not to act, without a border.
+The bar SHALL say what the user can do now: draw, the buy question with Pass and Buy, select a card to discard, tap the discard pile, add to a series or discard, confirm a lay-down, choose a joker end, or pick a series for a freed joker. On computer turns it SHALL be hidden but keep its space, so nothing below moves. It SHALL be at least as high as with buttons, and have the same background as the band with the players, without a border.
 
 #### Scenario: Computer's turn
 - **WHEN** a computer player is deciding
@@ -143,7 +143,7 @@ Quit game SHALL ask "Quit this game?" before ending the game; ending it SHALL re
 - **THEN** the game is removed and the game type choice is shown
 
 ### Requirement: Layout follows the window
-The layout SHALL switch to landscape (table on the left, info on the right, hand along the bottom) when the window is wider than tall and at most 600 px high, and be portrait otherwise. There SHALL be no manual toggle. With more than 3 players, their boxes SHALL be compact.
+The layout SHALL switch to landscape (table on the left, info on the right, hand along the bottom) when the window is wider than tall and at most 600 px high, and be portrait otherwise. There SHALL be no manual toggle. With more than 3 players, their places in the band SHALL be compact.
 
 #### Scenario: Phone turned sideways
 - **WHEN** a phone is turned to landscape

@@ -583,8 +583,12 @@ onUnmounted(() => {
   font-size: 16px;
   line-height: 1;
 }
+.area-opponents {
+  /* to the edges of the game, past its padding */
+  margin-inline: -8px;
+}
 .area-status {
-  /* in line with the text in the boxes */
+  /* in line with the text in the instruction bar */
   padding-left: 12px;
   /* a line per player, also before they fill up, so the hand does not move; the rest scrolls */
   height: calc(20px + var(--older) * 16px);
@@ -670,10 +674,10 @@ onUnmounted(() => {
 }
 .landscape .area-opponents {
   grid-area: opps;
-  margin-bottom: 4px;
+  margin: 0 0 4px;
 }
 .landscape .area-opponents :deep(.opponent) {
-  padding: 2px 4px;
+  padding: 2px 6px 4px;
 }
 .landscape .area-opponents :deep(.mini-pile) {
   display: none;
