@@ -180,7 +180,7 @@ describe('VsComputer', () => {
   test('tells what happened last, the newest first', () => {
     const game = gameIn(draw)
     game.history = [
-      { seat: 1, type: 'pass', cardCode: null },
+      { seat: 1, type: 'drawPile', cardCode: null },
       { seat: 2, type: 'discard', cardCode: 'd0' }
     ]
 
@@ -188,9 +188,21 @@ describe('VsComputer', () => {
 
     expect(wrapper.findAll('.status').map((line) => line.text())).toEqual([
       'Bo discarded 10♦',
-      'Anna passed'
+      'Anna drew from the pile'
     ])
     expect(wrapper.find('.status .red').text()).toBe('♦')
+  })
+
+  test('leaves passes out of the log', () => {
+    const game = gameIn(draw)
+    game.history = [
+      { seat: 2, type: 'discard', cardCode: 'd0' },
+      { seat: 1, type: 'pass', cardCode: null }
+    ]
+
+    const { wrapper } = mountWith(game)
+
+    expect(wrapper.findAll('.status').map((line) => line.text())).toEqual(['Bo discarded 10♦'])
   })
 
   test('plays on with a game saved before there was a history', async () => {

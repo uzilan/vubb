@@ -278,10 +278,11 @@ const instruction = computed(() => {
   }
 })
 
-/** All actions of the game, the newest first. */
+/** All actions of the game but the passes, the newest first. */
 const status = computed(() => {
   // a game saved by an older version has no history
   const lines = (store.game?.history ?? [])
+    .filter(({ type }) => type !== 'pass')
     .map(({ type, seat, cardCode }) =>
       t(`message.vs.action.${type}`, {
         name: store.game!.players[seat].name,
